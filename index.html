@@ -264,6 +264,40 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 .stabs button small{display:block;font:500 11px Poppins,sans-serif;color:var(--muted)}
 .stabs button.on{background:var(--accent);border-color:var(--accent)}
 .stabs button.on b,.stabs button.on small{color:var(--ink)}
+
+@media (min-width:900px){
+ body.isadm{max-width:1240px}
+ body.isadm .hero{padding:20px 20px 4px}
+ body.isadm .hero img{max-width:200px}
+ body.isadm .hrs2{margin:4px 24px 10px}
+ body.isadm main{padding:10px 24px 8px}
+ body.isadm .adm{gap:14px}
+ body.isadm .ahead h2{font-size:34px}
+ body.isadm .vseg{max-width:420px}
+ body.isadm .dbar{max-width:520px}
+ body.isadm #asum .sumrow{max-width:640px}
+ body.isadm .rvw{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-items:start}
+ body.isadm .stabs{grid-template-columns:repeat(5,1fr)}
+ body.isadm .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+ body.isadm .stops .rc{margin:0}
+ body.isadm .rotacts{flex-direction:row;flex-wrap:wrap}
+ body.isadm .rotacts .btn{width:auto;flex:1 1 220px}
+ body.isadm [data-a="new"]{max-width:320px}
+ body.isadm .mb{max-width:560px}
+ .mini{cursor:pointer;min-height:36px}
+}
+.stops{display:block}
+@media print{
+ body{background:#fff!important;color:#000!important;max-width:none}
+ body::before,.hero,.hrs2,nav,footer,.vseg,.dbar,.ahead .mini,.stabs button:not(.on),.acts,.rotacts,#aq,[data-a="new"],#asum,.top{display:none!important}
+ .card,.info{background:#fff!important;border:0!important}
+ .stabs{display:block!important}.stabs button.on{background:#fff!important;border:0!important;text-align:left}
+ .stabs button.on b{color:#000!important;font-size:26px}.stabs button.on small{color:#333!important}
+ .stops{display:block!important}
+ .rc{background:#fff!important;border:1px solid #000!important;color:#000!important;break-inside:avoid;margin:0 0 8px!important}
+ .rc *{color:#000!important}.tag{background:#fff!important;border:1px solid #000}.nn{background:#000!important;color:#fff!important}
+ .zap{text-decoration:none}
+}
 </style>
 </head>
 <body>
@@ -341,7 +375,7 @@ function abreOv(i){
   io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var r=v.play();if(r&&r.catch)r.catch(function(){})}else v.pause()})},{threshold:.6});
   o.querySelectorAll("video").forEach(function(v){io.observe(v)});
 }
-function render(cat){ADM.stop();fechaOv();var home=cat===HOME;document.body.classList.toggle("ishome",home);tabs.hidden=home;if(home){if(io)io.disconnect();list.innerHTML=homeHtml();return}
+function render(cat){ADM.stop();fechaOv();var home=cat===HOME;document.body.classList.toggle("ishome",home);document.body.classList.toggle("isadm",cat==="__admin");tabs.hidden=home;if(home){if(io)io.disconnect();list.innerHTML=homeHtml();return}
   tabs.innerHTML='<button data-c="'+HOME+'">‹ Início</button>'+cats.map(function(c){return '<button class="'+(c===cat?"on":"")+(c===ESP?" sp":"")+'" data-c="'+esc(c)+'">'+({"Especial da Semana":"★","Ramens":"🍜","Bibimbap":"🍚","Yakisoba":"🥢","Reservar / Pedir":"🛎️","Pagamento":"💳"}[c]||"")+" "+esc(c)+'</button>'}).join("");
   if(cat===TAB_RES){if(io)io.disconnect();RES.show(list);return}
   if(cat==="__admin"){if(io)io.disconnect();ADM.show(list);return}
@@ -673,7 +707,7 @@ var ADM={
   h+='<div class="sb"><p class="muted small">Saída das <b>'+sd.txt+'</b> · pedidos feitos '+(k===0?"até":"depois de "+SAIDAS[k-1].ate+" até")+' '+sd.ate+'.</p>';
   if(!g.length)return h+'<p class="muted">Nenhuma entrega nesta saída.</p></div>';
   var links=mapsLinks(g),txt=rotaTexto(sd,g,a.d,links);
-  h+=g.map(function(r,i){
+  h+='<div class="stops">'+g.map(function(r,i){
     return '<div class="rc s-'+esc(r.status)+' stop"><div class="rt"><b><span class="nn">'+(i+1)+'</span> '+esc(r.nome)+'</b><span class="tag">'+esc(r.status==="concluido"?"Entregue":"A entregar")+'</span></div>'+
      '<p class="rm">📍 '+esc(r.endereco||"")+' — '+esc(r.bairro||"")+'</p>'+
      '<p class="rm"><a class="zap" href="'+waHref(r)+'" target="_blank" rel="noopener">💬 '+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
@@ -681,10 +715,10 @@ var ADM={
      '<div class="acts"><button class="mini" type="button" data-a="up" data-s="'+sel+'" data-id="'+r.id+'"'+(i===0?" disabled":"")+' aria-label="Subir">↑</button><button class="mini" type="button" data-a="dn" data-s="'+sel+'" data-id="'+r.id+'"'+(i===g.length-1?" disabled":"")+' aria-label="Descer">↓</button>'+
      (r.status==="confirmada"?'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="concluido">✔ Entregue</button>':'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="confirmada">Reativar</button>')+
      '<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="cancelada">Cancelar</button></div></div>';
-  }).join("");
+  }).join("")+'</div>';
   h+='<div class="acts rotacts">'+links.map(function(u,i){return '<a class="btn" href="'+u+'" target="_blank" rel="noopener">🗺️ Abrir rota no mapa'+(links.length>1?" ("+(i+1)+"/"+links.length+")":"")+'</a>'}).join("")+
     '<a class="btn alt" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">📲 Enviar rota ao motoboy (WhatsApp)</a>'+
-    '<button class="btn alt" type="button" data-a="otim" data-s="'+sel+'">✨ Sugerir melhor ordem</button></div>'+
+    '<button class="btn alt" type="button" data-a="otim" data-s="'+sel+'">✨ Sugerir melhor ordem</button><button class="btn alt" type="button" data-a="print">🖨️ Imprimir folha da saída</button></div>'+
     (a.msg[sel]?'<p class="muted small" role="status">'+esc(a.msg[sel])+'</p>':'');
   return h+'</div>';
  },
@@ -721,6 +755,7 @@ var ADM={
  },
  draw:function(){
   var a=this,el=a.el,sum=el.querySelector("#asum"),lst=el.querySelector("#alist");if(!sum||!lst)return;
+  lst.className=a.view==="del"?"dvw":"rvw";
   var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button>';
   var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq");if(nb)nb.style.display=a.view==="del"?"none":"";if(sq)sq.style.display=a.view==="del"?"none":"";
   if(a.fail){sum.innerHTML='<p class="err">Não foi possível carregar as reservas. Verifique a conexão.</p>';return}
@@ -747,6 +782,7 @@ var ADM={
   if(k==="out"){api.logout().then(function(){a.stop();a.login()})}
   else if(k==="prev"||k==="next"||k==="today"){a.d=k==="today"?hojeBelem():addDias(a.d,k==="prev"?-1:1);a.q="";el.querySelector("#aq").value="";el.querySelector("#ad").value=a.d;a.open=null;a.load()}
   else if(k==="slot"){var h=b.getAttribute("data-h");a.open=a.open===h?null:h;a.draw()}
+  else if(k==="print"){window.print()}
   else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;a.draw()}
   else if(k==="sai"){a.sai=b.getAttribute("data-s");a.draw()}
   else if(k==="up"||k==="dn"){a.mover(b.getAttribute("data-s"),id,k==="up"?-1:1)}
