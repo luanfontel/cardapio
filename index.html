@@ -255,9 +255,24 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 .rotacts .btn{display:block;text-align:center;text-decoration:none;margin:0;width:100%;font-size:16px}
 .mini:disabled{opacity:.35}
 
-.vseg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--accent);overflow:hidden}
-.vseg button{background:transparent;color:var(--accent);border:0;padding:12px 4px;font:400 17px Anton,"Arial Narrow",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.vseg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--accent);overflow:hidden}
+.vseg button{background:transparent;color:var(--accent);border:0;padding:12px 2px;font:400 14px Anton,"Arial Narrow",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .vseg button.on{background:var(--accent);color:var(--ink)}
+
+.dsh .kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.dsh .kp div{background:#1c1c1c;border-bottom:2px solid var(--accent);padding:10px 6px;text-align:center}
+.dsh .kp b{display:block;font:400 26px Anton,Impact,sans-serif;color:var(--accent);line-height:1.1}
+.dsh .kp span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a}
+.dsh h3{font:400 15px Anton,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+.dsh .per{display:flex;gap:6px}.dsh .per button{flex:1;background:transparent;color:var(--accent);border:1px solid var(--accent);padding:8px 0;font:600 12px Poppins,sans-serif}
+.dsh .per button.on{background:var(--accent);color:var(--ink)}
+.dsh .hb{display:grid;grid-template-columns:minmax(0,38%) 1fr 26px;gap:8px;align-items:center;margin:5px 0;font-size:12px}
+.dsh .hb i{display:block;height:10px;background:#262626}.dsh .hb u{display:block;height:100%;background:var(--accent)}
+.dsh .hb em{font-style:normal;text-align:right;color:#fff}
+.dsh .hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh svg{width:100%;height:auto;display:block}
+.dsh .nd{color:#9a9a9a;font-size:12px}
+@media (min-width:900px){body.isadm .dsh .kp{grid-template-columns:repeat(6,1fr)}body.isadm .dsh .gr{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
 .stabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .stabs button{background:transparent;border:1px solid rgba(255,162,39,.5);color:#fff;padding:10px 6px;text-align:center}
 .stabs button b{display:block;font:400 24px Anton,sans-serif;letter-spacing:.04em;color:var(--accent)}
@@ -456,6 +471,7 @@ function demoApi(){var adm=false;return{
  logout:function(){adm=false;return Promise.resolve()},
  horarios:function(){return Promise.resolve(SLOTS.map(function(h){return{horario:h,capacidade:CAP,ativo:true}}))},
  list:function(d){return Promise.resolve(demoData.filter(function(r){return r.data===d}).sort(ordem))},
+ range:function(f,t){return Promise.resolve(demoData.filter(function(r){return r.data>=f&&r.data<=t}))},
  search:function(q){q=q.toLowerCase();return Promise.resolve(demoData.filter(function(r){return(r.nome+" "+r.telefone+" "+r.codigo).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return ordem(b,a)}).slice(0,50))},
  save:function(r){
   if(r.id){demoData=demoData.map(function(x){return x.id===r.id?Object.assign({},x,r):x})}
@@ -488,6 +504,7 @@ function liveApi(){
   logout:function(){return sb.auth.signOut()},
   horarios:function(){return sb.from("horarios").select("horario,capacidade,ativo").order("horario").then(chk).then(norm)},
   list:function(d){return sb.from("reservas").select("*").eq("data",d).order("horario").order("criado_em").then(chk).then(norm)},
+  range:function(f,t){return sb.from("reservas").select("*").gte("data",f).lte("data",t).order("data").limit(5000).then(chk).then(norm)},
   search:function(q){q=q.replace(/[,()%*\\]/g,"");return sb.from("reservas").select("*").or("nome.ilike.%"+q+"%,telefone.ilike.%"+q+"%,codigo.ilike.%"+q+"%").order("data",{ascending:false}).limit(50).then(chk).then(norm)},
   save:function(r){
    var o={data:r.data,horario:r.horario,nome:r.nome,telefone:r.telefone,pessoas:r.pessoas,obs:r.obs||null,status:r.status||"confirmada"};
@@ -647,7 +664,7 @@ function geocode(q){
 }
 function dist(a,b){var dx=(a.lat-b.lat),dy=(a.lon-b.lon)*Math.cos(a.lat*Math.PI/180);return dx*dx+dy*dy}
 var ADM={
- d:null,rows:[],hor:[],ord:{},msg:{},view:"res",sai:null,open:null,q:"",tm:null,el:null,del:null,modal:false,editing:null,warned:false,
+ d:null,rows:[],hor:[],ord:{},msg:{},view:"res",sai:null,dias:30,dr:null,dfail:false,open:null,q:"",tm:null,el:null,del:null,modal:false,editing:null,warned:false,
  stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.el)this.el.onclick=null;this.modal=false},
  show:function(el){
   var a=this;a.stop();a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';
@@ -764,8 +781,9 @@ var ADM={
  draw:function(){
   var a=this,el=a.el,sum=el.querySelector("#asum"),lst=el.querySelector("#alist");if(!sum||!lst)return;
   lst.className=a.view==="del"?"dvw":"rvw";
-  var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button>';
-  var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq");if(nb)nb.style.display=a.view==="del"?"none":"";if(sq)sq.style.display=a.view==="del"?"none":"";
+  var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button><button type="button" data-a="view" data-v="dash" class="'+(a.view==="dash"?"on":"")+'">📊 Dashboard</button>';
+  var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq"),db=el.querySelector(".dbar"),hv=a.view!=="res";if(nb)nb.style.display=hv?"none":"";if(sq)sq.style.display=hv?"none":"";if(db)db.style.display=a.view==="dash"?"none":"";
+  if(a.view==="dash"){sum.innerHTML="";a.drawDash(lst);return}
   if(a.fail){sum.innerHTML='<p class="err">Não foi possível carregar as reservas. Verifique a conexão.</p>';return}
   var rows=a.rows;
   if(a.view==='del'){var dp=rows.filter(function(r){return r.tipo==='delivery'&&r.status!=='cancelada'});sum.innerHTML='<div class="sumrow"><span><b>'+dp.length+'</b>entregas</span><span><b>'+dp.filter(function(r){return r.status==='concluido'}).length+'</b>entregues</span><span><b>'+dp.filter(function(r){return r.status==='confirmada'}).length+'</b>a entregar</span></div>';lst.innerHTML=a.rotasHtml(rows.filter(ehPedido));return}
@@ -785,6 +803,46 @@ var ADM={
   sum.innerHTML='<div class="sumrow"><span><b>'+tot+'</b>reservas</span><span><b>'+pes+'</b>pessoas</span><span><b>'+Math.max(0,capT-tot)+'</b>vagas</span><span><b>'+pa.length+'</b>pedidos</span></div>';
   lst.innerHTML=html;
  },
+
+ loadDash:function(){
+  var a=this,t=hojeBelem(),f=addDias(t,-(a.dias-1));
+  api.range(f,t).then(function(r){a.dr=r;a.dfail=false;if(a.view==="dash")a.draw()}).catch(function(){a.dfail=true;if(a.view==="dash")a.draw()});
+ },
+ drawDash:function(lst){
+  var a=this,esc2=esc;lst.className="dsh";
+  if(a.dfail){lst.innerHTML='<p class="err">Não foi possível carregar o dashboard.</p>';return}
+  if(!a.dr){lst.innerHTML='<p class="muted">Carregando…</p>';a.loadDash();return}
+  var all=a.dr,rows=all.filter(function(r){return r.status!=="cancelada"}),canc=all.length-rows.length,
+   cnt=function(f){return rows.filter(f).length},
+   dl=cnt(function(r){return r.tipo==="delivery"}),to=cnt(function(r){return r.tipo==="takeout"}),pr=cnt(function(r){return !ehPedido(r)}),
+   ph={},pes=0;rows.forEach(function(r){if(r.telefone)ph[String(r.telefone).replace(/\D/g,"")]=1;if(!ehPedido(r))pes+=(r.pessoas||0)});
+  var cli=Object.keys(ph).length,taxa=dl*8;
+  var hbar=function(arr,suf){var m=Math.max.apply(null,arr.map(function(x){return x[1]}).concat([1]));
+   return arr.length?arr.map(function(x){return '<div class="hb"><span title="'+esc2(x[0])+'">'+esc2(x[0])+'</span><i><u style="width:'+Math.round(x[1]*100/m)+'%"></u></i><em>'+x[1]+'</em></div>'}).join(""):'<p class="nd">Sem dados no período.</p>'};
+  var top=function(map,n){return Object.keys(map).map(function(k){return[k,map[k]]}).sort(function(x,y){return y[1]-x[1]}).slice(0,n)};
+  var bairros={},pagto={Pix:0,Maquininha:0,Dinheiro:0},pratos={},stt={};
+  rows.forEach(function(r){
+   if(r.tipo==="delivery"&&r.bairro)bairros[r.bairro]=(bairros[r.bairro]||0)+1;
+   var m=/Pagamento:\s*(Pix|Maquininha|Dinheiro)/i.exec(r.obs||"");if(m){var k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();pagto[k]=(pagto[k]||0)+1}
+   (r.pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");pratos[nm]=(pratos[nm]||0)+n});
+  });
+  all.forEach(function(r){var l=STATUS[r.status]||r.status;stt[l]=(stt[l]||0)+1});
+  // gráfico por dia
+  var t=hojeBelem(),days=[],byd={};for(var i=a.dias-1;i>=0;i--){var d=addDias(t,-i);days.push(d);byd[d]={p:0,o:0}}
+  rows.forEach(function(r){var b=byd[r.data];if(b){if(ehPedido(r))b.o++;else b.p++}});
+  var mx=Math.max.apply(null,days.map(function(d){return byd[d].p+byd[d].o}).concat([1])),W=320,H=130,bw=W/days.length,svg='<svg viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Atendimentos por dia">';
+  days.forEach(function(d,i){var b=byd[d],hp=b.p*H/mx,ho=b.o*H/mx,x=i*bw+bw*.12,w=bw*.76;
+   svg+='<rect x="'+x+'" y="'+(H-hp)+'" width="'+w+'" height="'+hp+'" fill="#FFA227"/><rect x="'+x+'" y="'+(H-hp-ho)+'" width="'+w+'" height="'+ho+'" fill="#fff"/>';
+   if(a.dias<=14||i%Math.ceil(days.length/7)===0)svg+='<text x="'+(x+w/2)+'" y="'+(H+13)+'" font-size="8" fill="#9a9a9a" text-anchor="middle">'+d.slice(8)+'/'+d.slice(5,7)+'</text>'});
+  svg+='</svg><p class="nd"><b style="color:#FFA227">■</b> presencial &nbsp; <b style="color:#fff">■</b> delivery/take out</p>';
+  var per=[7,30,90].map(function(n){return '<button type="button" data-a="dias" data-n="'+n+'" class="'+(a.dias===n?"on":"")+'">'+n+' dias</button>'}).join("");
+  lst.innerHTML='<div class="per">'+per+'</div>'+
+   '<div class="kp"><div><b>'+rows.length+'</b><span>Atendimentos</span></div><div><b>'+dl+'</b><span>Delivery</span></div><div><b>'+pr+'</b><span>Presencial</span></div><div><b>'+to+'</b><span>Take out</span></div><div><b>'+cli+'</b><span>Clientes únicos</span></div><div><b>R$ '+taxa+'</b><span>Taxas de entrega</span></div></div>'+
+   '<p class="nd">'+pes+' pessoas em reservas · '+canc+' cancelada(s) no período</p>'+
+   '<h3>Atendimentos por dia</h3>'+svg+
+   '<div class="gr"><div><h3>Bairros (delivery)</h3>'+hbar(top(bairros,8))+'</div><div><h3>Pratos mais pedidos</h3>'+hbar(top(pratos,8))+'</div>'+
+   '<div><h3>Pagamento</h3>'+hbar(top(pagto,4))+'</div><div><h3>Status</h3>'+hbar(top(stt,6))+'</div></div>';
+ },
  act:function(b){
   var a=this,el=a.el,k=b.getAttribute("data-a"),id=b.getAttribute("data-id"),find=function(){return a.rows.filter(function(r){return r.id===id})[0]};
   if(k==="out"){api.logout().then(function(){a.stop();a.login()})}
@@ -792,7 +850,8 @@ var ADM={
   else if(k==="slot"){var h=b.getAttribute("data-h");a.open=a.open===h?null:h;a.draw()}
   else if(k==="print"){window.print()}
   else if(k==="pago"){var r0=find();if(r0){var o0=String(r0.obs||""),n0=pagInfo(r0).pago?o0.replace(/\s*\[PAGO\]/g,""):(o0?o0+" ":"")+"[PAGO]";api.save(Object.assign({},r0,{obs:n0})).then(function(){a.load()}).catch(function(){a.fail=true;a.draw()})}}
-  else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;a.draw()}
+  else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;if(a.view==="dash")a.dr=null;a.draw()}
+  else if(k==="dias"){a.dias=parseInt(b.getAttribute("data-n"),10);a.dr=null;a.draw()}
   else if(k==="sai"){a.sai=b.getAttribute("data-s");a.draw()}
   else if(k==="up"||k==="dn"){a.mover(b.getAttribute("data-s"),id,k==="up"?-1:1)}
   else if(k==="otim"){a.otimiza(b.getAttribute("data-s"))}
