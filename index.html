@@ -223,6 +223,10 @@ nav button.sp.on{background:var(--accent)}
 body.ishome main{padding:0}
 nav[hidden]{display:none}
 .banner .bn small{text-shadow:0 1px 6px #000;font-size:13px}
+.banner .bv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.banner::before{z-index:1}.banner .bn{position:relative;z-index:2}
+.banner .bflag{position:absolute;right:12px;top:12px;width:46px;height:31px;z-index:3}
+@media (prefers-reduced-motion:reduce){.banner .bv{display:none}}
 .banner::before{background:linear-gradient(0deg,rgba(13,13,13,.95) 0%,rgba(13,13,13,.55) 45%,rgba(13,13,13,.15) 100%)}
 
 .hero{display:flex;justify-content:center;text-align:center;padding:22px 20px 10px}
@@ -380,7 +384,7 @@ var WAICON='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" 
 function homeHtml(){
   var th=function(c){var d=DISHES.filter(function(x){return x.cat===c})[0];return d?thumb(d):{src:"",pos:50}};
   function ct(c,label){var t=th(c),d={cat:c};return '<button type="button" class="ct" data-go="'+c+'">'+(t.src?'<img src="'+t.src+'" alt="" style="object-position:50% '+t.pos+'%">':'')+flag(d)+'<span>'+label+'</span></button>'}
-  var b='<button type="button" class="banner" id="banner" data-go="'+ESP+'" aria-label="Ver o Especial da Semana: Khao Pad Sapparod" style="background-image:url(especial-camarao-1.jpg);background-position:50% 50%"><div class="bn"><small><i class="fl">'+FLAGS.th+'</i>Especial da Semana</small><strong>Khao Pad Sapparod</strong><span>Camarão <em>R$ 58</em> &nbsp;·&nbsp; Picanha suína <em>R$ 52</em></span><b class="cta">Ver o prato</b></div></button>';
+  var b='<button type="button" class="banner" id="banner" data-go="'+ESP+'" aria-label="Ver o Especial da Semana: Khao Pad Sapparod" style="background-image:url(especial-banner-khao.jpg);background-position:50% 50%"><video class="bv" src="especial-banner-khao.mp4" poster="especial-banner-khao.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><i class="fl bflag">'+FLAGS.th+'</i><div class="bn"><small><i class="fl">'+FLAGS.th+'</i>Especial da Semana</small><strong>Khao Pad Sapparod</strong><span>Camarão <em>R$ 58</em> &nbsp;·&nbsp; Picanha suína <em>R$ 52</em></span><b class="cta">Ver o prato</b></div></button>';
   return '<section class="home">'+b+'<div class="hgrid">'+ct("Ramens","Ramen")+ct("Yakisoba","Yakisoba")+ct("Bibimbap","Bibimbap")+'<button type="button" class="ct emp" data-go="'+EMP+'"><span>Empório<br>do Mirakuru</span><small>Em breve</small></button></div><a class="hbtn" href="'+WAURL+'" target="_blank" rel="noopener">'+WAICON+'WhatsApp</a><button type="button" class="hbtn sec" data-go="'+TAB_RES+'">Reservar / Pedir</button></section>';
 }
 function fechaOv(){var o=document.getElementById("ov");if(o){o.hidden=true;o.innerHTML=""}document.body.style.overflow="";if(io)io.disconnect()}
