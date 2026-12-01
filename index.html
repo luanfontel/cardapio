@@ -247,6 +247,23 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 .info .sub{margin:6px 0 14px;font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
 .zap{color:#25D366!important;font-weight:700;text-decoration:none}.zap:active{opacity:.7}
 .slot small.full{color:#FF8A70}.slot.on small{color:var(--ink)}.slot{line-height:1.1}
+
+.rotas{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
+.rh{margin:10px 0 4px;font:400 22px Anton,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.nn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ink);font:400 14px Anton,sans-serif;margin-right:6px}
+.rotacts{flex-direction:column;margin-top:10px}
+.rotacts .btn{display:block;text-align:center;text-decoration:none;margin:0;width:100%;font-size:16px}
+.mini:disabled{opacity:.35}
+
+.vseg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--accent);overflow:hidden}
+.vseg button{background:transparent;color:var(--accent);border:0;padding:12px 4px;font:400 17px Anton,"Arial Narrow",Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.vseg button.on{background:var(--accent);color:var(--ink)}
+.stabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stabs button{background:transparent;border:1px solid rgba(255,162,39,.5);color:#fff;padding:10px 6px;text-align:center}
+.stabs button b{display:block;font:400 24px Anton,sans-serif;letter-spacing:.04em;color:var(--accent)}
+.stabs button small{display:block;font:500 11px Poppins,sans-serif;color:var(--muted)}
+.stabs button.on{background:var(--accent);border-color:var(--accent)}
+.stabs button.on b,.stabs button.on small{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -563,8 +580,33 @@ var RES={
 
 
 /* ---------------- Painel do administrador ---------------- */
+/* ---- Rotas de entrega (delivery) ---- */
+var ORIGEM="Mirakuru Street Food, Belém - PA";
+var SAIDAS=[{id:"s1",lim:1130,txt:"18h50",ate:"18h50"},{id:"s2",lim:1190,txt:"19h50",ate:"19h50"},{id:"s3",lim:1250,txt:"20h50",ate:"20h50"},{id:"s4",lim:1310,txt:"22h00",ate:"21h50"}];
+function minBelem(iso){var h=0,m=0;new Intl.DateTimeFormat("en-GB",{timeZone:"America/Belem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso)).forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});return h*60+m}
+function saidaDe(r){var t=minBelem(r.criado_em||new Date().toISOString());for(var i=0;i<SAIDAS.length;i++)if(t<=SAIDAS[i].lim)return SAIDAS[i].id;return "fora"}
+function endTxt(r){return String(r.endereco||"").trim()+", "+String(r.bairro||"").trim()+", Belém - PA"}
+function mapsLinks(stops){
+  var out=[],i=0,o=ORIGEM,n=0;
+  while(i<stops.length){var ch=stops.slice(i,i+10),dest=endTxt(ch[ch.length-1]),w=ch.slice(0,-1).map(endTxt);
+    out.push("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(dest)+(w.length?"&waypoints="+encodeURIComponent(w.join("|")):"")+"&travelmode=driving");
+    o=dest;i+=10;n++}
+  return out;
+}
+function rotaTexto(sd,stops,d,links){
+  var t="🛵 *Rota "+sd.txt+" · "+fmtData(d)+"* ("+stops.length+" entrega"+(stops.length===1?"":"s")+")\n";
+  stops.forEach(function(r,i){t+="\n*"+(i+1)+". "+r.nome+"* · "+r.telefone+"\n📍 "+(r.endereco||"")+" — "+(r.bairro||"")+"\n"+((r.pratos||[]).length?"🍜 "+r.pratos.join(", ")+"\n":"")+(r.obs?"“"+r.obs+"”\n":"")});
+  t+="\n🗺️ Rota no mapa:\n"+links.join("\n");
+  return t;
+}
+var _geo={};
+function geocode(q){
+  if(_geo[q])return Promise.resolve(_geo[q]);
+  return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q="+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){var p=j&&j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null;_geo[q]=p;return p}).catch(function(){return null});
+}
+function dist(a,b){var dx=(a.lat-b.lat),dy=(a.lon-b.lon)*Math.cos(a.lat*Math.PI/180);return dx*dx+dy*dy}
 var ADM={
- d:null,rows:[],hor:[],open:null,q:"",tm:null,el:null,del:null,modal:false,editing:null,warned:false,
+ d:null,rows:[],hor:[],ord:{},msg:{},view:"res",sai:null,open:null,q:"",tm:null,el:null,del:null,modal:false,editing:null,warned:false,
  stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.el)this.el.onclick=null;this.modal=false},
  show:function(el){
   var a=this;a.stop();a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';
@@ -588,7 +630,7 @@ var ADM={
  panel:function(){
   var a=this,el=a.el;a.d=a.d||hojeBelem();a.q="";a.open=null;a.del=null;
   el.innerHTML='<section class="card"><div class="info rv adm"><div class="ahead"><h2>Reservas</h2><button class="mini" data-a="out" type="button">Sair</button></div>'+
-   '<div class="dbar"><button class="mini" data-a="prev" type="button" aria-label="Dia anterior">‹</button><input id="ad" type="date" value="'+a.d+'" aria-label="Data"><button class="mini" data-a="next" type="button" aria-label="Próximo dia">›</button><button class="mini" data-a="today" type="button">Hoje</button></div>'+
+   '<div class="vseg" id="avs"></div><div class="dbar"><button class="mini" data-a="prev" type="button" aria-label="Dia anterior">‹</button><input id="ad" type="date" value="'+a.d+'" aria-label="Data"><button class="mini" data-a="next" type="button" aria-label="Próximo dia">›</button><button class="mini" data-a="today" type="button">Hoje</button></div>'+
    '<input id="aq" type="search" placeholder="Buscar nome, telefone ou código" aria-label="Buscar reserva">'+
    '<div id="asum"></div><div id="alist"></div><button class="btn" data-a="new" type="button">＋ Nova reserva</button><div id="amod"></div></div></section>';
   el.onclick=function(e){var b=e.target.closest("[data-a]");if(b)a.act(b)};
@@ -614,10 +656,76 @@ var ADM={
    (r.tipo==="delivery"?'<p class="rm">📍 '+esc(r.bairro||"")+' — '+esc(r.endereco||"")+' · taxa R$ 8,00</p>':'')+
    (pr.length?'<p class="rm">🍜 '+pr.map(esc).join("<br>🍜 ")+'</p>':'')+(r.obs?'<p class="rm">“'+esc(r.obs)+'”</p>':'')+'<div class="acts">'+ac+'</div></div>';
  },
+
+ rotasHtml:function(peds){
+  var a=this,rs=peds.filter(function(r){return r.tipo==="delivery"&&r.status!=="cancelada"}),h="";
+  var grupos={};SAIDAS.forEach(function(s){grupos[s.id]=[]});grupos.fora=[];
+  rs.slice().sort(function(x,y){return String(x.criado_em)<String(y.criado_em)?-1:1}).forEach(function(r){grupos[saidaDe(r)].push(r)});
+  if(!a.sai){var tm=minBelem(new Date().toISOString());a.sai="s4";for(var q=0;q<SAIDAS.length;q++){if(tm<=SAIDAS[q].lim+10){a.sai=SAIDAS[q].id;break}}}
+  var sel=a.sai;
+  h+='<div class="stabs" role="tablist">'+SAIDAS.map(function(sd){var n=grupos[sd.id].length,pend=grupos[sd.id].filter(function(r){return r.status==="confirmada"}).length;
+    return '<button type="button" role="tab" aria-selected="'+(sel===sd.id)+'" class="'+(sel===sd.id?"on":"")+'" data-a="sai" data-s="'+sd.id+'"><b>'+sd.txt+'</b><small>'+n+(n===1?" pedido":" pedidos")+(pend&&n?" · "+pend+" a entregar":"")+'</small></button>'}).join("")+
+    (grupos.fora.length?'<button type="button" role="tab" aria-selected="'+(sel==="fora")+'" class="'+(sel==="fora"?"on":"")+'" data-a="sai" data-s="fora"><b>+21h50</b><small>'+grupos.fora.length+' fora</small></button>':'')+'</div>';
+  if(sel==="fora"){
+    return h+'<div class="sb"><p class="muted small">Pedidos feitos depois de 21h50, fora das 4 saídas.</p>'+grupos.fora.map(function(r){return a.card(r,false)}).join("")+'</div>';
+  }
+  var k=SAIDAS.map(function(x){return x.id}).indexOf(sel),sd=SAIDAS[k],g=a.ordenadas(grupos[sel],sel);
+  h+='<div class="sb"><p class="muted small">Saída das <b>'+sd.txt+'</b> · pedidos feitos '+(k===0?"até":"depois de "+SAIDAS[k-1].ate+" até")+' '+sd.ate+'.</p>';
+  if(!g.length)return h+'<p class="muted">Nenhuma entrega nesta saída.</p></div>';
+  var links=mapsLinks(g),txt=rotaTexto(sd,g,a.d,links);
+  h+=g.map(function(r,i){
+    return '<div class="rc s-'+esc(r.status)+' stop"><div class="rt"><b><span class="nn">'+(i+1)+'</span> '+esc(r.nome)+'</b><span class="tag">'+esc(r.status==="concluido"?"Entregue":"A entregar")+'</span></div>'+
+     '<p class="rm">📍 '+esc(r.endereco||"")+' — '+esc(r.bairro||"")+'</p>'+
+     '<p class="rm"><a class="zap" href="'+waHref(r)+'" target="_blank" rel="noopener">💬 '+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
+     ((r.pratos||[]).length?'<p class="rm">🍜 '+r.pratos.map(esc).join("<br>🍜 ")+'</p>':'')+(r.obs?'<p class="rm">“'+esc(r.obs)+'”</p>':'')+
+     '<div class="acts"><button class="mini" type="button" data-a="up" data-s="'+sel+'" data-id="'+r.id+'"'+(i===0?" disabled":"")+' aria-label="Subir">↑</button><button class="mini" type="button" data-a="dn" data-s="'+sel+'" data-id="'+r.id+'"'+(i===g.length-1?" disabled":"")+' aria-label="Descer">↓</button>'+
+     (r.status==="confirmada"?'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="concluido">✔ Entregue</button>':'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="confirmada">Reativar</button>')+
+     '<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="cancelada">Cancelar</button></div></div>';
+  }).join("");
+  h+='<div class="acts rotacts">'+links.map(function(u,i){return '<a class="btn" href="'+u+'" target="_blank" rel="noopener">🗺️ Abrir rota no mapa'+(links.length>1?" ("+(i+1)+"/"+links.length+")":"")+'</a>'}).join("")+
+    '<a class="btn alt" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">📲 Enviar rota ao motoboy (WhatsApp)</a>'+
+    '<button class="btn alt" type="button" data-a="otim" data-s="'+sel+'">✨ Sugerir melhor ordem</button></div>'+
+    (a.msg[sel]?'<p class="muted small" role="status">'+esc(a.msg[sel])+'</p>':'');
+  return h+'</div>';
+ },
+ ordenadas:function(g,sid){
+  var a=this,k=a.d+"|"+sid,o=a.ord[k]||[],byId={};g.forEach(function(r){byId[r.id]=r});
+  var res=[];o.forEach(function(id){if(byId[id]){res.push(byId[id]);delete byId[id]}});
+  g.forEach(function(r){if(byId[r.id])res.push(r)});
+  a.ord[k]=res.map(function(r){return r.id});return res;
+ },
+ mover:function(sid,id,dir){
+  var a=this,k=a.d+"|"+sid,o=a.ord[k]||[],i=o.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=o.length)return;
+  var t=o[i];o[i]=o[j];o[j]=t;a.ord[k]=o;a.draw();
+ },
+ otimiza:function(sid){
+  var a=this,rs=a.ordenadas(a.rows.filter(function(r){return r.tipo==="delivery"&&r.status!=="cancelada"&&saidaDe(r)===sid}),sid);
+  if(rs.length<2){a.msg[sid]="Poucas entregas para reordenar.";a.draw();return}
+  a.msg[sid]="Calculando a melhor ordem…";a.draw();
+  var pts=[],chain=geocode(ORIGEM).then(function(p){pts.origem=p});
+  rs.forEach(function(r){chain=chain.then(function(){return new Promise(function(ok){setTimeout(ok,1100)})}).then(function(){return geocode(endTxt(r))}).then(function(p){return p||geocode(String(r.bairro||"")+", Belém - PA")}).then(function(p){pts.push(p)})});
+  chain.then(function(){
+    var rest=rs.map(function(r,i){return {r:r,p:pts[i]}}),cur=pts.origem||(rest.filter(function(x){return x.p})[0]||{}).p,ord=[],sem=[];
+    rest.forEach(function(x){if(!x.p)sem.push(x)});
+    rest=rest.filter(function(x){return x.p});
+    while(rest.length){
+      var bi=0;if(cur){for(var i=1;i<rest.length;i++)if(dist(cur,rest[i].p)<dist(cur,rest[bi].p))bi=i}
+      var x=rest.splice(bi,1)[0];ord.push(x.r.id);cur=x.p;
+    }
+    sem.forEach(function(x){ord.push(x.r.id)});
+    a.ord[a.d+"|"+sid]=ord;
+    a.msg[sid]="Ordem sugerida pela distância"+(sem.length?" ("+sem.length+" endereço(s) não localizado(s) ficaram no fim)":"")+". Ajuste com ↑ ↓ se precisar.";
+    a.draw();
+  }).catch(function(){a.msg[sid]="Não consegui calcular agora. Use ↑ ↓ para ordenar.";a.draw()});
+ },
  draw:function(){
   var a=this,el=a.el,sum=el.querySelector("#asum"),lst=el.querySelector("#alist");if(!sum||!lst)return;
+  var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button>';
+  var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq");if(nb)nb.style.display=a.view==="del"?"none":"";if(sq)sq.style.display=a.view==="del"?"none":"";
   if(a.fail){sum.innerHTML='<p class="err">Não foi possível carregar as reservas. Verifique a conexão.</p>';return}
   var rows=a.rows;
+  if(a.view==='del'){var dp=rows.filter(function(r){return r.tipo==='delivery'&&r.status!=='cancelada'});sum.innerHTML='<div class="sumrow"><span><b>'+dp.length+'</b>entregas</span><span><b>'+dp.filter(function(r){return r.status==='concluido'}).length+'</b>entregues</span><span><b>'+dp.filter(function(r){return r.status==='confirmada'}).length+'</b>a entregar</span></div>';lst.innerHTML=a.rotasHtml(rows.filter(ehPedido));return}
   if(a.q){sum.innerHTML='<p class="muted">'+rows.length+' resultado(s)</p>';lst.innerHTML=rows.length?rows.map(function(r){return a.card(r,true)}).join(""):'<p class="muted">Nada encontrado.</p>';return}
   var pres=rows.filter(function(r){return !ehPedido(r)}),peds=rows.filter(ehPedido),tot=0,pes=0,capT=0;
   var html=a.hor.filter(function(h){return h.ativo}).map(function(h){
@@ -639,6 +747,10 @@ var ADM={
   if(k==="out"){api.logout().then(function(){a.stop();a.login()})}
   else if(k==="prev"||k==="next"||k==="today"){a.d=k==="today"?hojeBelem():addDias(a.d,k==="prev"?-1:1);a.q="";el.querySelector("#aq").value="";el.querySelector("#ad").value=a.d;a.open=null;a.load()}
   else if(k==="slot"){var h=b.getAttribute("data-h");a.open=a.open===h?null:h;a.draw()}
+  else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;a.draw()}
+  else if(k==="sai"){a.sai=b.getAttribute("data-s");a.draw()}
+  else if(k==="up"||k==="dn"){a.mover(b.getAttribute("data-s"),id,k==="up"?-1:1)}
+  else if(k==="otim"){a.otimiza(b.getAttribute("data-s"))}
   else if(k==="st"){var r=find();if(r){api.save(Object.assign({},r,{status:b.getAttribute("data-v")})).then(function(){a.load()}).catch(function(){a.fail=true;a.draw()})}}
   else if(k==="del"){a.del=id;a.draw()}
   else if(k==="delno"){a.del=null;a.draw()}
