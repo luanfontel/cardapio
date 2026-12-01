@@ -298,6 +298,8 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
  .rc *{color:#000!important}.tag{background:#fff!important;border:1px solid #000}.nn{background:#000!important;color:#fff!important}
  .zap{text-decoration:none}
 }
+.pgt{display:inline-block;font:600 12px Poppins,sans-serif;padding:3px 9px;border-radius:99px}.pgt.ok{background:#1f5f3a;color:#bff0d3}.pgt.cob{background:#5a3b10;color:#ffd08a}
+@media print{.pgt{border:1px solid #000;background:#fff!important}}
 </style>
 </head>
 <body>
@@ -627,9 +629,14 @@ function mapsLinks(stops){
     o=dest;i+=10;n++}
   return out;
 }
+function pagInfo(r){var o=String(r.obs||""),m=/Pagamento:\s*(Pix|Maquininha)/i.exec(o);return{metodo:m?m[1]:"",pago:/\[PAGO\]/.test(o)}}
+function obsLimpa(r){return String(r.obs||"").replace(/\[PAGO\]/g,"").replace(/Pagamento:\s*(Pix|Maquininha)\.?/ig,"").replace(/^[\s|·.,-]+|[\s|·.,-]+$/g,"")}
+function pagTag(r){var p=pagInfo(r);return p.pago?"✅ Pago"+(p.metodo?" ("+p.metodo+")":""):(p.metodo==="Pix"?"💳 Pix a confirmar":"💳 Cobrar na maquininha")}
 function rotaTexto(sd,stops,d,links){
-  var t="🛵 *Rota "+sd.txt+" · "+fmtData(d)+"* ("+stops.length+" entrega"+(stops.length===1?"":"s")+")\n";
-  stops.forEach(function(r,i){t+="\n*"+(i+1)+". "+r.nome+"* · "+r.telefone+"\n📍 "+(r.endereco||"")+" — "+(r.bairro||"")+"\n"+((r.pratos||[]).length?"🍜 "+r.pratos.join(", ")+"\n":"")+(r.obs?"“"+r.obs+"”\n":"")});
+  var t="🛵 *Rota "+sd.txt+" · "+fmtData(d)+"* ("+stops.length+" entrega"+(stops.length===1?"":"s")+")\n",pagos=[],cobrar=[];
+  stops.forEach(function(r,i){var p=pagInfo(r);(p.pago?pagos:cobrar).push(i+1);
+    t+="\n*"+(i+1)+". "+r.nome+"* · "+r.telefone+"\n📍 "+(r.endereco||"")+" — "+(r.bairro||"")+"\n"+((r.pratos||[]).length?"🍜 "+r.pratos.join(", ")+"\n":"")+(obsLimpa(r)?"“"+obsLimpa(r)+"”\n":"")+pagTag(r)+"\n"});
+  t+="\n———\n✅ *Já pago:* "+(pagos.length?"entregas "+pagos.join(", ")+" (só entregar)":"nenhuma")+"\n💳 *Cobrar do cliente na maquininha:* "+(cobrar.length?"entregas "+cobrar.join(", ")+" (inclui taxa de entrega R$ 8,00 cada)":"nenhuma")+"\n";
   t+="\n🗺️ Rota no mapa:\n"+links.join("\n");
   return t;
 }
@@ -710,9 +717,10 @@ var ADM={
   h+='<div class="stops">'+g.map(function(r,i){
     return '<div class="rc s-'+esc(r.status)+' stop"><div class="rt"><b><span class="nn">'+(i+1)+'</span> '+esc(r.nome)+'</b><span class="tag">'+esc(r.status==="concluido"?"Entregue":"A entregar")+'</span></div>'+
      '<p class="rm">📍 '+esc(r.endereco||"")+' — '+esc(r.bairro||"")+'</p>'+
+     '<p class="rm"><span class="pgt '+(pagInfo(r).pago?"ok":"cob")+'">'+pagTag(r)+'</span></p>'+
      '<p class="rm"><a class="zap" href="'+waHref(r)+'" target="_blank" rel="noopener">💬 '+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
-     ((r.pratos||[]).length?'<p class="rm">🍜 '+r.pratos.map(esc).join("<br>🍜 ")+'</p>':'')+(r.obs?'<p class="rm">“'+esc(r.obs)+'”</p>':'')+
-     '<div class="acts"><button class="mini" type="button" data-a="up" data-s="'+sel+'" data-id="'+r.id+'"'+(i===0?" disabled":"")+' aria-label="Subir">↑</button><button class="mini" type="button" data-a="dn" data-s="'+sel+'" data-id="'+r.id+'"'+(i===g.length-1?" disabled":"")+' aria-label="Descer">↓</button>'+
+     ((r.pratos||[]).length?'<p class="rm">🍜 '+r.pratos.map(esc).join("<br>🍜 ")+'</p>':'')+(obsLimpa(r)?'<p class="rm">“'+esc(obsLimpa(r))+'”</p>':'')+
+     '<div class="acts"><button class="mini" type="button" data-a="pago" data-id="'+r.id+'">'+(pagInfo(r).pago?"Desmarcar pago":"💰 Marcar pago")+'</button><button class="mini" type="button" data-a="up" data-s="'+sel+'" data-id="'+r.id+'"'+(i===0?" disabled":"")+' aria-label="Subir">↑</button><button class="mini" type="button" data-a="dn" data-s="'+sel+'" data-id="'+r.id+'"'+(i===g.length-1?" disabled":"")+' aria-label="Descer">↓</button>'+
      (r.status==="confirmada"?'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="concluido">✔ Entregue</button>':'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="confirmada">Reativar</button>')+
      '<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="cancelada">Cancelar</button></div></div>';
   }).join("")+'</div>';
@@ -783,6 +791,7 @@ var ADM={
   else if(k==="prev"||k==="next"||k==="today"){a.d=k==="today"?hojeBelem():addDias(a.d,k==="prev"?-1:1);a.q="";el.querySelector("#aq").value="";el.querySelector("#ad").value=a.d;a.open=null;a.load()}
   else if(k==="slot"){var h=b.getAttribute("data-h");a.open=a.open===h?null:h;a.draw()}
   else if(k==="print"){window.print()}
+  else if(k==="pago"){var r0=find();if(r0){var o0=String(r0.obs||""),n0=pagInfo(r0).pago?o0.replace(/\s*\[PAGO\]/g,""):(o0?o0+" ":"")+"[PAGO]";api.save(Object.assign({},r0,{obs:n0})).then(function(){a.load()}).catch(function(){a.fail=true;a.draw()})}}
   else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;a.draw()}
   else if(k==="sai"){a.sai=b.getAttribute("data-s");a.draw()}
   else if(k==="up"||k==="dn"){a.mover(b.getAttribute("data-s"),id,k==="up"?-1:1)}
