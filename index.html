@@ -246,6 +246,7 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 .info .hot{display:inline-block;padding:5px 10px;margin:0 0 10px;border-radius:2px}
 .info .sub{margin:6px 0 14px;font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
 .zap{color:#25D366!important;font-weight:700;text-decoration:none}.zap:active{opacity:.7}
+.slot small.full{color:#FF8A70}.slot.on small{color:var(--ink)}.slot{line-height:1.1}
 </style>
 </head>
 <body>
@@ -364,6 +365,13 @@ function hh(h){return h?String(h).slice(0,5).replace(":","h"):""}
 function livre(d,h){var t=hojeBelem();return d>=t&&d<=addDias(t,60)&&(d>t||h>horaBelem())}
 function telHref(t){return "tel:"+String(t).replace(/[^\d+]/g,"")}
 function waHref(r){var d=String(r.telefone).replace(/\D/g,"");if(d.length<=11)d="55"+d.replace(/^0+/,"");var t="Olá, "+(r.nome||"")+"! Aqui é do Mirakuru Street Food sobre "+(ehPedido(r)?"o seu pedido":"a sua reserva")+" "+(r.codigo||"")+".";return "https://wa.me/"+d+"?text="+encodeURIComponent(t)}
+function slotInfo(r){
+  if(r.reservadas==null)return r.disponivel?"":"<small>Indisponível</small>";
+  var n=r.reservadas,c=r.capacidade||CAP;
+  if(n>=c)return '<small class="full">Lotado</small>';
+  if(!r.disponivel)return '<small>Indisponível</small>';
+  return '<small>'+n+' de '+c+'</small>';
+}
 function ordem(a,b){var ha=a.horario||"",hb=b.horario||"";return a.data===b.data?(ha===hb?(a.criado_em<b.criado_em?-1:1):(ha<hb?-1:1)):(a.data<b.data?-1:1)}
 function ativas(rows,d,h){return rows.filter(function(r){return r.data===d&&r.horario===h&&!ehPedido(r)&&r.status!=="cancelada"}).length}
 
@@ -374,7 +382,7 @@ function demoSave(){try{localStorage.setItem(DEMO_KEY,JSON.stringify(demoData))}
 function codigoAleatorio(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function demoApi(){var adm=false;return{
  live:false,
- slots:function(d){return Promise.resolve(SLOTS.map(function(h){return{horario:h,disponivel:livre(d,h)&&ativas(demoData,d,h)<CAP}}))},
+ slots:function(d){return Promise.resolve(SLOTS.map(function(h){var n=ativas(demoData,d,h);return{horario:h,disponivel:livre(d,h)&&n<CAP,reservadas:n,capacidade:CAP}}))},
  create:function(p){
   if(!livre(p.data,p.horario))return Promise.resolve({ok:false,erro:"indisponivel"});
   if(ativas(demoData,p.data,p.horario)>=CAP)return Promise.resolve({ok:false,erro:"esgotado"});
@@ -411,7 +419,7 @@ function liveApi(){
  function norm(rows){return(rows||[]).map(function(r){r.horario=r.horario?String(r.horario).slice(0,5):null;return r})}
  return{
   live:true,
-  slots:function(d){return sb.rpc("horarios_disponiveis",{p_data:d}).then(chk)},
+  slots:function(d){return sb.rpc("horarios_ocupacao",{p_data:d}).then(chk).catch(function(){return sb.rpc("horarios_disponiveis",{p_data:d}).then(chk)})},
   create:function(p){return sb.rpc("criar_reserva",{p_data:p.data,p_horario:p.horario,p_nome:p.nome,p_telefone:p.telefone,p_pessoas:p.pessoas,p_pratos:p.pratos,p_obs:p.obs||""}).then(chk)},
   createPedido:function(p){return sb.rpc("criar_pedido",{p_tipo:p.tipo,p_nome:p.nome,p_telefone:p.telefone,p_pessoas:p.tipo==="takeout"?p.pessoas:null,p_pratos:p.pratos,p_bairro:p.bairro||null,p_endereco:p.endereco||null,p_aceite:!!p.aceite,p_obs:p.obs||""}).then(chk)},
   login:function(e,s){
@@ -471,7 +479,7 @@ var RES={
   }).join("");
   var h='<section class="card"><div class="info rv">'+(api.live?'':'<p class="demo">Modo demonstração: os dados ficam só neste aparelho.</p>')+
    '<div class="seg" role="tablist" aria-label="Tipo">'+seg+'</div>';
-  if(m==="presencial")h+='<p class="sub">Reserve sua mesa</p><label class="lb" for="rd">Data</label><input id="rd" type="date" min="'+t+'" max="'+addDias(t,60)+'" value="'+s.d+'"><div class="lb">Horário</div><div id="rs" class="slots" aria-live="polite"></div>';
+  if(m==="presencial")h+='<p class="sub">Reserve sua mesa</p><label class="lb" for="rd">Data</label><input id="rd" type="date" min="'+t+'" max="'+addDias(t,60)+'" value="'+s.d+'"><div class="lb">Horário <small>reservas já feitas em cada horário (limite de 20)</small></div><div id="rs" class="slots" aria-live="polite"></div>';
   else if(m==="takeout")h+='<p class="sub">Peça e retire no restaurante</p>';
   else h+='<p class="sub">Entrega em Belém · taxa única de R$ 8,00</p><p class="bairros"><b>Bairros atendidos:</b> '+BAIRROS.map(esc).join(", ")+'.</p>';
   h+='<label class="lb" for="rn">Nome</label><input id="rn" maxlength="80" autocomplete="name" value="'+esc(s.v.nome)+'">'+
@@ -495,7 +503,7 @@ var RES={
    g.innerHTML='<span class="muted">Carregando…</span>';
    api.slots(s.d).then(function(rows){
     if(s.h&&!rows.some(function(r){return r.horario===s.h&&r.disponivel}))s.h=null;
-    g.innerHTML=rows.map(function(r){return '<button type="button" class="slot'+(r.horario===s.h?" on":"")+'" data-h="'+r.horario+'"'+(r.disponivel?"":" disabled")+'>'+hh(r.horario)+(r.disponivel?"":"<small>Indisponível</small>")+'</button>'}).join("");
+    g.innerHTML=rows.map(function(r){return '<button type="button" class="slot'+(r.horario===s.h?" on":"")+'" data-h="'+r.horario+'"'+(r.disponivel?"":" disabled")+'>'+hh(r.horario)+slotInfo(r)+'</button>'}).join("");
    }).catch(function(){g.innerHTML='<span class="muted">Não foi possível carregar os horários. Tente novamente.</span>'});
   }
   if(q("#rd")){
