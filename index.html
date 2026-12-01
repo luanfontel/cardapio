@@ -245,6 +245,7 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 .tile .hot{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:6px 4px;z-index:2}
 .info .hot{display:inline-block;padding:5px 10px;margin:0 0 10px;border-radius:2px}
 .info .sub{margin:6px 0 14px;font-size:13px;font-weight:400;color:var(--muted);line-height:1.4}
+.zap{color:#25D366!important;font-weight:700;text-decoration:none}.zap:active{opacity:.7}
 </style>
 </head>
 <body>
@@ -362,6 +363,7 @@ function fmtData(iso){return new Date(iso+"T12:00:00Z").toLocaleDateString("pt-B
 function hh(h){return h?String(h).slice(0,5).replace(":","h"):""}
 function livre(d,h){var t=hojeBelem();return d>=t&&d<=addDias(t,60)&&(d>t||h>horaBelem())}
 function telHref(t){return "tel:"+String(t).replace(/[^\d+]/g,"")}
+function waHref(r){var d=String(r.telefone).replace(/\D/g,"");if(d.length<=11)d="55"+d.replace(/^0+/,"");var t="Olá, "+(r.nome||"")+"! Aqui é do Mirakuru Street Food sobre "+(ehPedido(r)?"o seu pedido":"a sua reserva")+" "+(r.codigo||"")+".";return "https://wa.me/"+d+"?text="+encodeURIComponent(t)}
 function ordem(a,b){var ha=a.horario||"",hb=b.horario||"";return a.data===b.data?(ha===hb?(a.criado_em<b.criado_em?-1:1):(ha<hb?-1:1)):(a.data<b.data?-1:1)}
 function ativas(rows,d,h){return rows.filter(function(r){return r.data===d&&r.horario===h&&!ehPedido(r)&&r.status!=="cancelada"}).length}
 
@@ -600,7 +602,7 @@ var ADM={
   var rotulo=(ped&&st==="confirmada")?"Novo":(STATUS[st]||st),
    tipoTag=ped?'<span class="tp tp-'+esc(r.tipo)+'">'+esc(TIPO_NOME[r.tipo])+'</span> ':"";
   return '<div class="rc s-'+esc(st)+'"><div class="rt"><b>'+tipoTag+esc(r.nome)+'</b><span class="tag">'+esc(rotulo)+'</span></div>'+
-   '<p class="rm">'+(showDate?esc(fmtData(r.data))+' · '+(r.horario?esc(hh(r.horario))+' · ':''):'')+(r.pessoas?'👥 '+r.pessoas+' · ':'')+'<a href="'+telHref(r.telefone)+'">'+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
+   '<p class="rm">'+(showDate?esc(fmtData(r.data))+' · '+(r.horario?esc(hh(r.horario))+' · ':''):'')+(r.pessoas?'👥 '+r.pessoas+' · ':'')+'<a class="zap" href="'+waHref(r)+'" target="_blank" rel="noopener" title="Abrir conversa no WhatsApp">💬 '+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
    (r.tipo==="delivery"?'<p class="rm">📍 '+esc(r.bairro||"")+' — '+esc(r.endereco||"")+' · taxa R$ 8,00</p>':'')+
    (pr.length?'<p class="rm">🍜 '+pr.map(esc).join("<br>🍜 ")+'</p>':'')+(r.obs?'<p class="rm">“'+esc(r.obs)+'”</p>':'')+'<div class="acts">'+ac+'</div></div>';
  },
