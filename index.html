@@ -857,6 +857,7 @@ var RES={
    var pratos=[];
    el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
    if(m!=="presencial"&&!pratos.length){er.textContent="Escolha pelo menos um prato.";return}
+   if(!s.guest){var me=this,go=function(){s.guest=true;me.onclick()};api.cSession().then(function(pr){if(pr&&!pr.incompleto)go();else RES.gate(el,go)}).catch(function(){RES.gate(el,go)});return}
    var obs=("Pagamento: "+s.pg+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
    if(m==="presencial"){info={tipo:m,data:s.d,horario:s.h,nome:nome,telefone:tl,pessoas:s.n,pratos:pratos,obs:obs};req=api.create(info)}
    else{
@@ -872,12 +873,23 @@ var RES={
    info.pag=s.pg;
    b.disabled=true;b.textContent="Enviando…";
    req.then(function(r){
-    if(r&&r.ok){s.v={nome:"",tel:""};RES.done(el,info,r.codigo)}
+    if(r&&r.ok){s.v={nome:"",tel:""};s.guest=false;RES.done(el,info,r.codigo)}
     else{b.disabled=false;b.textContent=rotulo;er.textContent=MSG[r&&r.erro]||MSG.x;if(r&&(r.erro==="esgotado"||r.erro==="indisponivel"))load()}
    }).catch(function(){b.disabled=false;b.textContent=rotulo;er.textContent=MSG.x});
   };
   load();
   CONTA.pre(el,m,q);upRender();
+ },
+ gate:function(el,cont){
+  var o=document.createElement("div");o.className="modal";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  o.innerHTML='<div class="info rv cta" style="max-width:420px;width:100%;margin-top:12vh"><h2>Você já tem conta?</h2><p class="sub">Com a conta você acompanha seus pedidos e guarda seus endereços.</p>'+
+   '<button class="btn" type="button" data-g="entrar">Já tenho conta · Entrar</button>'+
+   '<button class="btn" type="button" data-g="criar" style="margin-top:10px">Criar minha conta</button>'+
+   '<button class="mini" type="button" data-g="sem" style="margin-top:14px;width:100%">Não quero criar conta nem logar</button></div>';
+  document.body.appendChild(o);
+  o.onclick=function(e){var b=e.target.closest("[data-g]");if(!b)return;var g=b.getAttribute("data-g");o.remove();
+   if(g==="sem"){cont();return}
+   CONTA.mode=g==="criar"?"criar":"entrar";render(TAB_CONTA);window.scrollTo(0,0)};
  },
  done:function(el,r,codigo){
   var ped=r.tipo!=="presencial",chips='<li>'+(r.tipo==="presencial"?"🍽️":r.tipo==="takeout"?"🥡":"🛵")+' '+esc(TIPO_NOME[r.tipo])+'</li>';
