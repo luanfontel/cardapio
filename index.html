@@ -269,6 +269,14 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 .rotacts{flex-direction:column;margin-top:10px}
 .cta .addr{margin:8px 0;padding:10px 12px;border:1px dashed rgba(255,162,39,.5)}.cta .rc{margin:6px 0}.cta .btn{margin-top:10px}
 .sc.blocked{opacity:.85;border-color:#c0392b}.sc.blocked .st{color:#ff6b5b}.blk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 12px 10px}.blk small{color:var(--muted);font:500 12px Poppins,sans-serif}
+.soon.emo{background:linear-gradient(160deg,#2a1a08,#0d0d0d);border:1px solid rgba(255,162,39,.4)}.soon.emo .em{display:block;font-size:64px;line-height:1.1;margin-bottom:6px}.tile .ph .soon.emo{flex-direction:column;gap:2px}.tile .ph .soon.emo .em{font-size:48px;margin:0}.upc{justify-content:space-between}
+.up{margin:14px 0;padding:12px;border:1px solid var(--accent);background:rgba(255,162,39,.07)}.up h4{margin:0 0 2px;font:400 20px Anton,sans-serif;letter-spacing:.04em;color:var(--accent)}.up p{margin:0 0 10px;font:500 13px Poppins,sans-serif;color:var(--muted)}
+.upg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.upc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border:1px solid var(--line);background:var(--surface);min-width:0}.upc.on{border-color:var(--accent);background:rgba(255,162,39,.18)}
+.upc .e{font-size:26px;line-height:1.1}.upc b{font:600 12px Poppins,sans-serif;line-height:1.15;word-break:break-word}.upc small{font:500 12px Poppins,sans-serif;color:var(--accent)}
+.upc .ab{margin-top:4px;width:100%;padding:6px 2px;min-height:34px;font-size:12px;border:1px solid var(--accent);background:var(--accent);color:var(--ink);border-radius:6px;font-weight:700;cursor:pointer}
+.upc .uq{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px}.upc .uq button{width:28px;height:30px;border:1px solid var(--accent);background:transparent;color:#fff;border-radius:6px;font-weight:700;cursor:pointer}.upc .uq span{min-width:14px;font:700 14px Poppins,sans-serif}
+.rtot{margin:10px 0 0;font:600 15px Poppins,sans-serif}.rtot small{color:var(--muted);font-weight:500}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:8px 0;padding:12px;background:#fff;color:#222;border:0;border-radius:6px;font:600 15px Poppins,sans-serif;cursor:pointer}.ou{text-align:center;margin:8px 0;color:var(--muted);font:500 12px Poppins,sans-serif}
 .filt{margin:8px 0}.filt select{width:100%}
 .selbar{margin:8px 0;padding:10px 12px;border:1px dashed rgba(255,162,39,.6)}.selbar .selc{display:block;margin-bottom:6px;font:500 13px Poppins,sans-serif}.selbar .acts{display:flex;flex-wrap:wrap;gap:6px}
 .ck{display:inline-flex;align-items:center;margin-right:8px;cursor:pointer}.ck input{width:22px;height:22px;accent-color:#FFA227}
@@ -367,7 +375,7 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* Para cada prato: "cat" = aba, "video" = endereço do vídeo (opcional), "foto" = imagem, "preco" opcional. */
-var DISHES=[{"cat": "Especial da Semana", "nome": "Khao Pad Sapparod – Camarão", "sub": "Arroz frito com curry e camarões grelhados", "foto": "especial-camarao-1.jpg", "pos": 50, "preco": "R$ 52", "nota": "+ taxa de delivery", "itens": ["🍛 Arroz frito com curry", "🍤 Camarões grelhados", "🍍 Abacaxi", "🥚 Ovos mexidos", "🥜 Amendoim e castanha de caju", "🥕 Mix de vegetais", "🌿 Coentro e cebolinha"], "slides": [{"t": "img", "src": "especial-camarao-1.jpg", "pos": 50}, {"t": "video", "src": "especial-camarao-v1.mp4"}, {"t": "video", "src": "especial-camarao-v2.mp4"}]}, {"cat": "Especial da Semana", "nome": "Khao Pad Sapparod – Picanha Suína", "sub": "Arroz frito com curry e picanha suína", "foto": "especial-picanha-1.jpg", "pos": 50, "preco": "R$ 52", "nota": "+ taxa de delivery", "itens": ["🍛 Arroz frito com curry", "🥩 Picanha suína", "🍍 Abacaxi", "🥚 Ovos mexidos", "🥜 Amendoim e castanha de caju", "🥕 Mix de vegetais", "🌿 Coentro e cebolinha"], "slides": [{"t": "img", "src": "especial-picanha-1.jpg", "pos": 50}, {"t": "video", "src": "especial-picanha-v1.mp4"}, {"t": "img", "src": "especial-picanha-2.jpg", "pos": 50}]}, {"cat": "Ramens", "nome": "Sapporo Ramen", "sub": "Caldo misto de porco e frango com missô", "foto": "", "pos": 48, "itens": ["🍗 Peito de frango empanado (Torikatsu)", "🌽 Milho na manteiga", "🥚 Ovo no shoyu", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "img", "src": "img-29e40f8667.jpg", "pos": 50}, {"t": "img", "src": "img-1f21dd8576.jpg", "pos": 50}, {"t": "img", "src": "img-dc42f25c3a.jpg", "pos": 50}, {"t": "img", "src": "img-1996f8c552.jpg", "pos": 50}], "pe": "🍗", "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Wontonmen Ramen", "sub": "Caldo misto de porco e frango com shoyu", "foto": "", "pos": 60, "itens": ["🥟 3 gyosas estilo wonton", "🥩 Chashu", "🥚 Ovo no shoyu", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "img", "src": "img-ea257dbfda.jpg", "pos": 50}, {"t": "img", "src": "img-3aee3aa968.jpg", "pos": 50}, {"t": "img", "src": "img-eee950b0fc.jpg", "pos": 50}, {"t": "img", "src": "img-45c28b1482.jpg", "pos": 50}], "pe": "🥟🥩", "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Surf And Turf – Camarão com Bacon", "sub": "Caldo misto de porco e frango com missô", "foto": "", "pos": 55, "itens": ["🍤 Camarão empanado (Ebi Tempurá)", "🥓 Bacon", "🧅 Cebola frita", "🥚 Ovo marinado", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "img", "src": "img-2ed162e9de.jpg", "pos": 50}, {"t": "img", "src": "img-871a7af165.jpg", "pos": 50}, {"t": "img", "src": "img-6254a77cf3.jpg", "pos": 50}, {"t": "img", "src": "img-5a47e18560.jpg", "pos": 50}], "pe": "🍤🥓", "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Jiro Ramen – Versão Japonesa", "sub": "Caldo Tonkotsu (porco)", "foto": "", "pos": 54, "itens": ["🥩 Katsu (lombo suíno empanado)", "🥬 Moyashi", "🥬 Repolho", "🥚 Ovo marinado", "🧅 Cebolinha", "🌿 Nori", "🌶️ Chilli Oil"], "slides": [{"t": "img", "src": "img-bfa92392ed.jpg", "pos": 50}, {"t": "img", "src": "img-abd7e90dbb.jpg", "pos": 50}, {"t": "img", "src": "img-7345b83322.jpg", "pos": 50}, {"t": "img", "src": "img-6ab3620a9b.jpg", "pos": 50}], "pe": "🥩", "ap": true, "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Picanha Ramen", "sub": "Caldo de picanha com shoyu", "foto": "", "pos": "46", "itens": ["🥩 Picanha fatiada", "🥬 Alho-poró", "🫘 Gergelim", "🥚 Ovo marinado", "🧅 Cebolinha", "🌿 Nori"], "pe": "🥩", "slides": [{"t": "img", "src": "img-9d34999567.jpg", "pos": "46"}, {"t": "img", "src": "img-14e0926776.jpg", "pos": "60"}, {"t": "img", "src": "img-6789bc13dc.jpg", "pos": "58"}], "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Mirakuru Ramen", "sub": "Caldo Tonkotsu com missô (porco e missô)", "foto": "img-1571cfbfad.jpg", "pos": 55, "itens": ["🥒 Picles e cebola roxa", "🥩 Chashu", "🥕 Cenoura", "🫛 Edamame", "🥚 Ovo marinado", "🫘 Gergelim misto", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "video", "src": "vid-b2216ba5a0.mp4"}, {"t": "img", "src": "img-75018a4873.jpg", "pos": 50}, {"t": "img", "src": "img-14a9c5c762.jpg", "pos": 50}, {"t": "img", "src": "img-2c1332bdbf.jpg", "pos": 50}, {"t": "img", "src": "img-b3e198101b.jpg", "pos": 50}], "pe": "🥩", "preco": "R$ 52"}, {"cat": "Bibimbap", "nome": "Bibimbap", "sub": "Escolha a sua proteína", "foto": "", "pos": "42", "itens": ["✨ Filé de carne bovina suculento", "🌶 Molho de gochujang com aquele toque especial", "🍚 Arroz tostado na medida", "🥚 Ovo de gema mole", "🥕 Mix de legumes fresquinhos"], "prot": ["🐂 Carne", "🦐 Ebi Tempurá", "🐔 Torikatsu", "🐷 Katsu"], "ap": true, "slides": [{"t": "video", "src": "especial-bibimbap-v1.mp4"}, {"t": "video", "src": "especial-bibimbap-v2.mp4"}, {"t": "img", "src": "img-a403ed0c2a.jpg", "pos": "42"}, {"t": "img", "src": "img-43e595ed49.jpg", "pos": "42"}, {"t": "img", "src": "img-a98263867e.jpg", "pos": "42"}, {"t": "img", "src": "img-db7852bfc4.jpg", "pos": "38"}], "preco": "R$ 52"}, {"cat": "Yakisoba", "nome": "Yakisoba", "sub": "Escolha a sua proteína", "foto": "", "pos": "58", "itens": [], "prot": ["🐂 Carne com bacon", "🦐 Ebi Tempurá", "🐔 Torikatsu", "🐷 Katsu"], "slides": [{"t": "video", "src": "especial-yakisoba-v1.mp4"}, {"t": "video", "src": "especial-yakisoba-v2.mp4"}, {"t": "img", "src": "img-a8535dd758.jpg", "pos": "58"}, {"t": "img", "src": "img-e59c5e0fdd.jpg", "pos": "66"}], "preco": "R$ 52"}];
+var DISHES=[{"cat": "Especial da Semana", "nome": "Khao Pad Sapparod – Camarão", "sub": "Arroz frito com curry e camarões grelhados", "foto": "especial-camarao-1.jpg", "pos": 50, "preco": "R$ 52", "nota": "+ taxa de delivery", "itens": ["🍛 Arroz frito com curry", "🍤 Camarões grelhados", "🍍 Abacaxi", "🥚 Ovos mexidos", "🥜 Amendoim e castanha de caju", "🥕 Mix de vegetais", "🌿 Coentro e cebolinha"], "slides": [{"t": "img", "src": "especial-camarao-1.jpg", "pos": 50}, {"t": "video", "src": "especial-camarao-v1.mp4"}, {"t": "video", "src": "especial-camarao-v2.mp4"}]}, {"cat": "Especial da Semana", "nome": "Khao Pad Sapparod – Picanha Suína", "sub": "Arroz frito com curry e picanha suína", "foto": "especial-picanha-1.jpg", "pos": 50, "preco": "R$ 52", "nota": "+ taxa de delivery", "itens": ["🍛 Arroz frito com curry", "🥩 Picanha suína", "🍍 Abacaxi", "🥚 Ovos mexidos", "🥜 Amendoim e castanha de caju", "🥕 Mix de vegetais", "🌿 Coentro e cebolinha"], "slides": [{"t": "img", "src": "especial-picanha-1.jpg", "pos": 50}, {"t": "video", "src": "especial-picanha-v1.mp4"}, {"t": "img", "src": "especial-picanha-2.jpg", "pos": 50}]}, {"cat": "Ramens", "nome": "Sapporo Ramen", "sub": "Caldo misto de porco e frango com missô", "foto": "", "pos": 48, "itens": ["🍗 Peito de frango empanado (Torikatsu)", "🌽 Milho na manteiga", "🥚 Ovo no shoyu", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "img", "src": "img-29e40f8667.jpg", "pos": 50}, {"t": "img", "src": "img-1f21dd8576.jpg", "pos": 50}, {"t": "img", "src": "img-dc42f25c3a.jpg", "pos": 50}, {"t": "img", "src": "img-1996f8c552.jpg", "pos": 50}], "pe": "🍗", "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Wontonmen Ramen", "sub": "Caldo misto de porco e frango com shoyu", "foto": "", "pos": 60, "itens": ["🥟 3 gyosas estilo wonton", "🥩 Chashu", "🥚 Ovo no shoyu", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "img", "src": "img-ea257dbfda.jpg", "pos": 50}, {"t": "img", "src": "img-3aee3aa968.jpg", "pos": 50}, {"t": "img", "src": "img-eee950b0fc.jpg", "pos": 50}, {"t": "img", "src": "img-45c28b1482.jpg", "pos": 50}], "pe": "🥟🥩", "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Surf And Turf – Camarão com Bacon", "sub": "Caldo misto de porco e frango com missô", "foto": "", "pos": 55, "itens": ["🍤 Camarão empanado (Ebi Tempurá)", "🥓 Bacon", "🧅 Cebola frita", "🥚 Ovo marinado", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "img", "src": "img-2ed162e9de.jpg", "pos": 50}, {"t": "img", "src": "img-871a7af165.jpg", "pos": 50}, {"t": "img", "src": "img-6254a77cf3.jpg", "pos": 50}, {"t": "img", "src": "img-5a47e18560.jpg", "pos": 50}], "pe": "🍤🥓", "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Jiro Ramen – Versão Japonesa", "sub": "Caldo Tonkotsu (porco)", "foto": "", "pos": 54, "itens": ["🥩 Katsu (lombo suíno empanado)", "🥬 Moyashi", "🥬 Repolho", "🥚 Ovo marinado", "🧅 Cebolinha", "🌿 Nori", "🌶️ Chilli Oil"], "slides": [{"t": "img", "src": "img-bfa92392ed.jpg", "pos": 50}, {"t": "img", "src": "img-abd7e90dbb.jpg", "pos": 50}, {"t": "img", "src": "img-7345b83322.jpg", "pos": 50}, {"t": "img", "src": "img-6ab3620a9b.jpg", "pos": 50}], "pe": "🥩", "ap": true, "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Picanha Ramen", "sub": "Caldo de picanha com shoyu", "foto": "", "pos": "46", "itens": ["🥩 Picanha fatiada", "🥬 Alho-poró", "🫘 Gergelim", "🥚 Ovo marinado", "🧅 Cebolinha", "🌿 Nori"], "pe": "🥩", "slides": [{"t": "img", "src": "img-9d34999567.jpg", "pos": "46"}, {"t": "img", "src": "img-14e0926776.jpg", "pos": "60"}, {"t": "img", "src": "img-6789bc13dc.jpg", "pos": "58"}], "preco": "R$ 52"}, {"cat": "Ramens", "nome": "Mirakuru Ramen", "sub": "Caldo Tonkotsu com missô (porco e missô)", "foto": "img-1571cfbfad.jpg", "pos": 55, "itens": ["🥒 Picles e cebola roxa", "🥩 Chashu", "🥕 Cenoura", "🫛 Edamame", "🥚 Ovo marinado", "🫘 Gergelim misto", "🧅 Cebolinha", "🌿 Nori"], "slides": [{"t": "video", "src": "vid-b2216ba5a0.mp4"}, {"t": "img", "src": "img-75018a4873.jpg", "pos": 50}, {"t": "img", "src": "img-14a9c5c762.jpg", "pos": 50}, {"t": "img", "src": "img-2c1332bdbf.jpg", "pos": 50}, {"t": "img", "src": "img-b3e198101b.jpg", "pos": 50}], "pe": "🥩", "preco": "R$ 52"}, {"cat": "Bibimbap", "nome": "Bibimbap", "sub": "Escolha a sua proteína", "foto": "", "pos": "42", "itens": ["✨ Filé de carne bovina suculento", "🌶 Molho de gochujang com aquele toque especial", "🍚 Arroz tostado na medida", "🥚 Ovo de gema mole", "🥕 Mix de legumes fresquinhos"], "prot": ["🐂 Carne", "🦐 Ebi Tempurá", "🐔 Torikatsu", "🐷 Katsu"], "ap": true, "slides": [{"t": "video", "src": "especial-bibimbap-v1.mp4"}, {"t": "video", "src": "especial-bibimbap-v2.mp4"}, {"t": "img", "src": "img-a403ed0c2a.jpg", "pos": "42"}, {"t": "img", "src": "img-43e595ed49.jpg", "pos": "42"}, {"t": "img", "src": "img-a98263867e.jpg", "pos": "42"}, {"t": "img", "src": "img-db7852bfc4.jpg", "pos": "38"}], "preco": "R$ 52"}, {"cat": "Yakisoba", "nome": "Yakisoba", "sub": "Escolha a sua proteína", "foto": "", "pos": "58", "itens": [], "prot": ["🐂 Carne com bacon", "🦐 Ebi Tempurá", "🐔 Torikatsu", "🐷 Katsu"], "slides": [{"t": "video", "src": "especial-yakisoba-v1.mp4"}, {"t": "video", "src": "especial-yakisoba-v2.mp4"}, {"t": "img", "src": "img-a8535dd758.jpg", "pos": "58"}, {"t": "img", "src": "img-e59c5e0fdd.jpg", "pos": "66"}], "preco": "R$ 52"},{"cat": "Entradinhas", "nome": "Takoyaki", "sub": "Bolinhas japonesas recheadas com polvo", "emo": "🐙", "pos": 50, "preco": "R$ 30", "itens": ["🐙 Polvo"]},{"cat": "Entradinhas", "nome": "Gyoza", "sub": "Pastelzinho japonês recheado com porco", "emo": "🥟", "pos": 50, "preco": "R$ 27", "itens": ["🐖 Porco"]},{"cat": "Entradinhas", "nome": "Dragon Ball", "sub": "Bolinho crocante recheado com salmão", "emo": "🐉", "pos": 50, "preco": "R$ 32", "itens": ["🐟 Salmão"]},{"cat": "Entradinhas", "nome": "Onigiri Frito", "sub": "Bolinho de arroz frito recheado com atum", "emo": "🍙", "pos": 50, "preco": "R$ 18", "itens": ["🍙 Arroz", "🐟 Atum"]}];
 var FLAGS={
 jp:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#BC002D"/></svg>',
 th:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#A51931"/><rect y="3.33" width="30" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="30" height="6.66" fill="#2D2A4A"/></svg>',
@@ -384,6 +392,7 @@ function cardHtml(x){
     if(x.slides)m='<div class="slides">'+x.slides.map(function(s){return '<div class="slide">'+(s.t==="video"?'<video muted loop playsinline preload="metadata" poster="'+(x.foto||"")+'" src="'+s.src+'"></video>':'<img src="'+s.src+'" alt="'+esc(x.nome)+'" style="object-position:50% '+(s.pos||x.pos)+'%">')+'</div>'}).join("")+'</div><div class="dots">'+x.slides.map(function(s,i){return '<i class="'+(i?"":"on")+'"></i>'}).join("")+'</div><button class="arr" data-d="-1" aria-label="Anterior">‹</button><button class="arr r" data-d="1" aria-label="Próximo">›</button>';
     else if(x.video)m='<video muted loop playsinline preload="metadata" poster="'+(x.foto||"")+'" src="'+x.video+'" style="object-position:50% '+x.pos+'%"></video>'+(x.mudo?"":'<button class="snd" aria-label="Ligar ou desligar o som">🔇</button>');
     else if(x.foto)m='<img src="'+x.foto+'" alt="'+esc(x.nome)+'" style="object-position:50% '+x.pos+'%"><span class="badge">Vídeo em breve</span>';
+    else if(x.emo)m='<div class="soon emo"><span class="em">'+x.emo+'</span>'+esc(x.nome)+'<small>'+esc(x.sub)+'</small></div>';
     else m='<div class="soon">'+esc(x.nome)+'<small>Foto e vídeo em breve</small></div>';
     var p=(x.preco?'<span class="price">'+esc(x.preco)+(x.nota?'<small>'+esc(x.nota)+'</small>':'')+'</span>':"")+flag(x);
     return '<article class="card"><div class="media">'+m+p+'</div><div class="info">'+(x.ap?'<span class="hot">🌶️ Apimentado</span>':"")+'<h2>'+esc(x.nome)+'</h2><p class="sub">'+esc(x.sub)+'</p><ul class="chips">'+x.itens.map(function(i){return "<li>"+esc(i)+"</li>"}).join("")+'</ul>'+(x.prot?'<p class="plabel">Escolha a proteína</p><ul class="chips prot">'+x.prot.map(function(i){return "<li>"+esc(i)+"</li>"}).join("")+'</ul>':"")+'<button type="button" class="btn rez" data-r="'+DISHES.indexOf(x)+'">Reservar este</button></div></article>';
@@ -396,7 +405,7 @@ function thumb(x){
 }
 function tile(x){
   var t=thumb(x),i=DISHES.indexOf(x);
-  var im=t.src?'<img src="'+t.src+'" alt="'+esc(x.nome)+'" loading="lazy" style="object-position:50% '+t.pos+'%">':'<div class="soon">'+esc(x.nome)+'</div>';
+  var im=t.src?'<img src="'+t.src+'" alt="'+esc(x.nome)+'" loading="lazy" style="object-position:50% '+t.pos+'%">':(x.emo?'<div class="soon emo"><span class="em">'+x.emo+'</span>'+esc(x.nome)+'</div>':'<div class="soon">'+esc(x.nome)+'</div>');
   return '<div class="tile" data-t="'+i+'" role="button" tabindex="0" aria-label="Ver '+esc(x.nome)+'"><div class="ph">'+im+flag(x)+(x.ap?'<span class="hot">🌶️ Apimentado</span>':"")+(t.vid?'<span class="pl" aria-hidden="true">▶</span>':'')+'</div><h3>'+esc(x.nome)+'</h3>'+(x.preco?'<p class="pr">'+esc(x.preco)+(x.nota?' <small>'+esc(x.nota)+'</small>':'')+'</p>':'')+'<button type="button" class="btn rez" data-r="'+i+'">Reservar este</button></div>';
 }
 var HOME="__home",EMP="Empório do Mirakuru";
@@ -432,7 +441,7 @@ function abreOv(i){
   o.querySelectorAll("video").forEach(function(v){io.observe(v)});
 }
 function render(cat){ADM.stop();fechaOv();var home=cat===HOME;document.body.classList.toggle("ishome",home);document.body.classList.toggle("isadm",cat==="__admin");tabs.hidden=home;if(homeTm){clearInterval(homeTm);homeTm=null}if(home){if(io)io.disconnect();list.innerHTML=homeHtml();homeSlides();return}
-  tabs.innerHTML='<button data-c="'+HOME+'">‹ Início</button>'+cats.map(function(c){return '<button class="'+(c===cat?"on":"")+(c===ESP?" sp":"")+'" data-c="'+esc(c)+'">'+({"Especial da Semana":"★","Ramens":"🍜","Bibimbap":"🍚","Yakisoba":"🥢","Reservar / Pedir":"🛎️","Pagamento":"💳","Minha conta":"👤"}[c]||"")+" "+esc(c)+'</button>'}).join("");
+  tabs.innerHTML='<button data-c="'+HOME+'">‹ Início</button>'+cats.map(function(c){return '<button class="'+(c===cat?"on":"")+(c===ESP?" sp":"")+'" data-c="'+esc(c)+'">'+({"Especial da Semana":"★","Ramens":"🍜","Bibimbap":"🍚","Yakisoba":"🥢","Reservar / Pedir":"🛎️","Pagamento":"💳","Minha conta":"👤","Entradinhas":"🥟"}[c]||"")+" "+esc(c)+'</button>'}).join("");
   if(cat===TAB_RES){if(io)io.disconnect();RES.show(list);return}
   if(cat==="__admin"){if(io)io.disconnect();ADM.show(list);return}
   if(cat===TAB_CONTA){if(io)io.disconnect();CONTA.show(list);return}
@@ -501,6 +510,8 @@ function demoApi(){var adm=false;return{
  bloqueios:function(d){var o=demoBloq();return Promise.resolve(SLOTS.filter(function(h){return o[d+"|"+h]}))},
  bloquear:function(d,h,on){var o=demoBloq();if(on)o[d+"|"+h]=1;else delete o[d+"|"+h];demoBloqSave(o);return Promise.resolve()},
  cSession:function(){var c=demoCli(),u=c.sess&&c.users[c.sess];return Promise.resolve(u?{usuario:c.sess,nome:u.nome||"",email:u.email,telefone:u.telefone}:null)},
+ cGoogleOn:function(){return Promise.resolve(false)},cGoogle:function(){return Promise.resolve({ok:false})},cComplete:function(){return Promise.resolve({ok:false})},
+ clientes:function(){var c=demoCli();return Promise.resolve(Object.keys(c.users).map(function(k){var u=c.users[k];return{usuario:k,nome:u.nome||"",email:u.email,telefone:u.telefone,criado_em:"",ends:u.ends,pedidos:demoData.filter(function(r){return r.usuario===k}).length}}))},
  cSignup:function(d){var c=demoCli();if(c.users[d.usuario])return Promise.resolve({ok:false,erro:"usuario"});
   c.users[d.usuario]={senha:d.senha,nome:d.nome,email:d.email,telefone:d.telefone,ends:[{id:"e"+Date.now(),apelido:d.apelido||"",bairro:d.bairro,endereco:d.endereco}]};c.sess=d.usuario;demoCliSave(c);return Promise.resolve({ok:true})},
  cLogin:function(u,sn){var c=demoCli(),x=c.users[u];if(!x||x.senha!==sn)return Promise.resolve({ok:false,erro:"login"});c.sess=u;demoCliSave(c);return Promise.resolve({ok:true})},
@@ -523,6 +534,7 @@ function demoApi(){var adm=false;return{
  },
  createPedido:function(p){
   var tel=p.telefone.replace(/[^0-9+]/g,""),hoje=hojeBelem();
+  if(p.tipo==="delivery"&&delivEncerrado())return Promise.resolve({ok:false,erro:"encerrado"});
   if(p.tipo==="delivery"){if(BAIRROS.indexOf(p.bairro)<0||!p.endereco||p.endereco.length<5)return Promise.resolve({ok:false,erro:"invalido"});if(!p.aceite)return Promise.resolve({ok:false,erro:"termos"})}
   if(demoData.filter(function(r){return r.data===hoje&&ehPedido(r)&&r.telefone.replace(/[^0-9+]/g,"")===tel&&r.status!=="cancelada"}).length>=5)return Promise.resolve({ok:false,erro:"limite"});
   var r={id:"d"+Date.now()+Math.random().toString(36).slice(2,6),codigo:codigoAleatorio(),tipo:p.tipo,data:hoje,horario:null,nome:p.nome,telefone:p.telefone,pessoas:p.tipo==="takeout"?p.pessoas:null,pratos:p.pratos,obs:p.obs||"",bairro:p.tipo==="delivery"?p.bairro:null,endereco:p.tipo==="delivery"?p.endereco:null,taxa_entrega:p.tipo==="delivery"?8:0,status:"confirmada",origem:"site",usuario:demoSess(),criado_em:new Date().toISOString()};
@@ -553,7 +565,20 @@ function liveApi(){
  return{
   bloqueios:function(d){return sb.from("bloqueios").select("horario").eq("data",d).then(chk).then(function(r){return r.map(function(x){return String(x.horario).slice(0,5)})})},
   bloquear:function(d,h,on){return on?sb.from("bloqueios").upsert({data:d,horario:h}).then(chk):sb.from("bloqueios").delete().eq("data",d).eq("horario",h).then(chk)},
-  cSession:function(){return cuid().then(function(id){if(!id)return null;return sb.from("clientes").select("usuario,nome,email,telefone").eq("user_id",id).maybeSingle().then(chk)})},
+  cSession:function(){return sb.auth.getSession().then(function(x){var se=x.data&&x.data.session;if(!se)return null;var u=se.user;
+   return sb.from("clientes").select("usuario,nome,email,telefone").eq("user_id",u.id).maybeSingle().then(chk).then(function(r){
+    if(r)return r;
+    if(u.app_metadata&&u.app_metadata.provider==="google")return{incompleto:true,email:u.email||"",nome:(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||""};
+    return null})})},
+  cGoogleOn:function(){return fetch(CFG.SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:CFG.SUPABASE_ANON_KEY}}).then(function(r){return r.json()}).then(function(j){return !!(j&&j.external&&j.external.google)}).catch(function(){return false})},
+  cGoogle:function(){try{sessionStorage.setItem("mk_conta","1")}catch(e){}return sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}).then(function(x){return x.error?{ok:false}:{ok:true}})},
+  cComplete:function(d){return cuid().then(function(id){
+   return sb.from("clientes").insert({user_id:id,usuario:d.usuario,nome:d.nome||null,email:d.email,telefone:d.telefone}).then(function(x){
+    if(x.error)return{ok:false,erro:String(x.error.code)==="23505"?"usuario":"x"};
+    return sb.from("enderecos").insert({user_id:id,apelido:d.apelido||null,bairro:d.bairro,endereco:d.endereco}).then(function(){return{ok:true}})})})},
+  clientes:function(){return Promise.all([sb.from("clientes").select("*").order("criado_em",{ascending:false}).limit(2000).then(chk),sb.from("enderecos").select("*").limit(5000).then(chk),sb.from("reservas").select("user_id").not("user_id","is",null).limit(20000).then(chk)]).then(function(x){
+   var en={},pc={};x[1].forEach(function(e){(en[e.user_id]=en[e.user_id]||[]).push(e)});x[2].forEach(function(r){pc[r.user_id]=(pc[r.user_id]||0)+1});
+   return x[0].map(function(c){return{usuario:c.usuario,nome:c.nome||"",email:c.email,telefone:c.telefone,criado_em:c.criado_em,ends:en[c.user_id]||[],pedidos:pc[c.user_id]||0}})})},
   cSignup:function(d){
    return sb.auth.signUp({email:cmail(d.usuario),password:d.senha,options:{data:{usuario:d.usuario,nome:d.nome||"",email:d.email,telefone:d.telefone}}}).then(function(x){
     if(x.error){var m=String(x.error.message||"").toLowerCase();return{ok:false,erro:m.indexOf("registered")>-1||m.indexOf("already")>-1||m.indexOf("database error")>-1?"usuario":(m.indexOf("password")>-1?"senha":"x")}}
@@ -600,7 +625,9 @@ var api=LIVE?liveApi():demoApi();
 cats.push(EMP);cats.push(TAB_RES);cats.push(TAB_CONTA);
 
 /* ---------------- Tela do cliente ---------------- */
-var MSG={esgotado:"Este horário acabou de esgotar. Escolha outro.",indisponivel:"Este horário não está mais disponível. Escolha outro.",limite:"Muitos pedidos ou reservas com este telefone hoje. Fale com o restaurante.",invalido:"Confira os dados e tente novamente.",termos:"Marque a caixinha concordando com os termos de entrega.",x:"Não foi possível enviar agora. Tente novamente."};
+var DELIV_LIM="21:00";
+function delivEncerrado(){return horaBelem()>=DELIV_LIM}
+var MSG={encerrado:"O delivery de hoje já encerrou: aceitamos pedidos até as 21h.",esgotado:"Este horário acabou de esgotar. Escolha outro.",indisponivel:"Este horário não está mais disponível. Escolha outro.",limite:"Muitos pedidos ou reservas com este telefone hoje. Fale com o restaurante.",invalido:"Confira os dados e tente novamente.",termos:"Marque a caixinha concordando com os termos de entrega.",x:"Não foi possível enviar agora. Tente novamente."};
 
 function copiar(txt,btn){
  function ok(){var o=btn.getAttribute("data-t")||btn.textContent;btn.setAttribute("data-t",o);btn.textContent="Copiado ✓";setTimeout(function(){btn.textContent=o},1800)}
@@ -622,7 +649,29 @@ function pagMount(root,valor){
 
 var CONTA={
  mode:"entrar",prof:null,msg:"",
- show:function(el){var a=this;a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';api.cSession().then(function(p){a.prof=p;p?a.painel():a.entrar()}).catch(function(){a.prof=null;a.entrar()})},
+ show:function(el){var a=this;a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';api.cSession().then(function(p){a.prof=p&&!p.incompleto?p:null;p?(p.incompleto?a.completar(p):a.painel()):a.entrar()}).catch(function(){a.prof=null;a.entrar()})},
+ completar:function(g){
+  var a=this,el=a.el;
+  el.innerHTML='<section class="card"><div class="info rv cta"><h2>Quase lá!</h2><p class="sub">Você entrou com o Google. Complete seu cadastro para pedir.</p>'+
+   '<label class="lb" for="cu">Usuário <small>(3 a 20: letras minúsculas, números, _ ou .)</small></label><input id="cu" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+   '<label class="lb" for="cn">Nome</label><input id="cn" maxlength="80" value="'+esc(g.nome||"")+'">'+
+   '<label class="lb" for="cm">E-mail</label><input id="cm" type="email" maxlength="120" value="'+esc(g.email||"")+'">'+
+   '<label class="lb" for="ct">Telefone com WhatsApp</label><input id="ct" type="tel" inputmode="tel" maxlength="20" placeholder="(91) 90000-0000">'+
+   '<label class="lb" for="cb">Bairro do primeiro endereço</label><select id="cb">'+a.bairrosOpt("")+'</select><p class="bairros small">Atendemos: '+BAIRROS.map(esc).join(", ")+'.</p>'+
+   '<label class="lb" for="ce">Endereço</label><input id="ce" maxlength="200" placeholder="Rua, número, complemento">'+
+   '<p class="err" id="cerr" role="alert"></p><button class="btn" id="cgo" type="button">Concluir cadastro</button><button class="mini" id="cx" type="button">Sair</button></div></section>';
+  var q=function(i){return el.querySelector(i)};
+  q("#cx").onclick=function(){api.cLogout().then(function(){a.mode="entrar";a.entrar()})};
+  q("#cgo").onclick=function(){
+   var er=q("#cerr");er.textContent="";var d={usuario:q("#cu").value.trim().toLowerCase(),nome:q("#cn").value.trim(),email:q("#cm").value.trim(),telefone:q("#ct").value.trim(),bairro:q("#cb").value,endereco:q("#ce").value.trim()};
+   if(!/^[a-z0-9_.]{3,20}$/.test(d.usuario)){er.textContent="Usuário: 3 a 20 caracteres, só letras minúsculas, números, _ ou .";return}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)){er.textContent="Informe um e-mail válido.";return}
+   if(d.telefone.replace(/\D/g,"").length<8){er.textContent="Informe um telefone válido.";return}
+   if(BAIRROS.indexOf(d.bairro)<0){er.textContent="Escolha um bairro que atendemos.";return}
+   if(d.endereco.length<5){er.textContent="Informe o endereço completo.";return}
+   this.disabled=true;var b=this;
+   api.cComplete(d).then(function(r){if(r&&r.ok)a.show(a.el);else{b.disabled=false;er.textContent=r&&r.erro==="usuario"?"Esse usuário já existe. Escolha outro.":"Não foi possível agora. Tente novamente."}}).catch(function(){b.disabled=false;er.textContent="Não foi possível agora."})};
+ },
  bairrosOpt:function(sel){return '<option value="">Escolha o bairro…</option>'+BAIRROS.map(function(b){return '<option'+(b===sel?" selected":"")+'>'+esc(b)+'</option>'}).join("")},
  entrar:function(){
   var a=this,el=a.el,m=a.mode;
@@ -638,9 +687,10 @@ var CONTA={
    '<label class="lb" for="ct">Telefone com WhatsApp</label><input id="ct" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(91) 90000-0000">'+
    '<label class="lb" for="cb">Bairro do primeiro endereço</label><select id="cb">'+a.bairrosOpt("")+'</select><p class="bairros small">Atendemos: '+BAIRROS.map(esc).join(", ")+'.</p>'+
    '<label class="lb" for="ce">Endereço</label><input id="ce" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">';
-  h+='<p class="err" id="cerr" role="alert"></p><button class="btn" id="cgo" type="button">'+(m==="entrar"?"Entrar":"Criar minha conta")+'</button></div></section>';
+  h+='<p class="err" id="cerr" role="alert"></p><button class="btn" id="cgo" type="button">'+(m==="entrar"?"Entrar":"Criar minha conta")+'</button><div id="cgg"></div></div></section>';
   el.innerHTML=h;
   var q=function(i){return el.querySelector(i)};
+  api.cGoogleOn().then(function(on){if(!on)return;var g=q("#cgg");if(!g)return;g.innerHTML='<p class="ou">ou</p><button type="button" class="gbtn" id="cgoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continuar com o Google</button>';q("#cgoogle").onclick=function(){api.cGoogle().then(function(r){if(r&&!r.ok)q("#cerr").textContent="Não foi possível abrir o login do Google."})}}).catch(function(){});
   el.querySelector(".seg").onclick=function(e){var b=e.target.closest("[data-cm]");if(!b)return;a.mode=b.getAttribute("data-cm");a.entrar()};
   var go=function(){
    var er=q("#cerr"),b=q("#cgo");er.textContent="";var u=q("#cu").value.trim().toLowerCase(),sn=q("#cs").value;
@@ -720,7 +770,7 @@ var CONTA={
  pre:function(el,m,q){
   var a=this;
   api.cSession().then(function(p){
-   if(!p){var h=q("#rhint");if(h&&m!=="presencial")h.innerHTML='👤 <a href="#conta" data-go="'+TAB_CONTA+'">Entre na sua conta</a> para usar seus endereços e acompanhar seus pedidos.';return}
+   if(!p||p.incompleto){var h=q("#rhint");if(h&&m!=="presencial")h.innerHTML='👤 <a href="#conta" data-go="'+TAB_CONTA+'">Entre na sua conta</a> para usar seus endereços e acompanhar seus pedidos.';return}
    a.prof=p;
    if(!q("#rn").value)q("#rn").value=p.nome||p.usuario;
    if(!q("#rt").value)q("#rt").value=p.telefone||"";
@@ -748,7 +798,7 @@ var RES={
    '<div class="seg" role="tablist" aria-label="Tipo">'+seg+'</div>';
   if(m==="presencial")h+='<p class="sub">Reserve sua mesa</p><label class="lb" for="rd">Data</label><input id="rd" type="date" min="'+t+'" max="'+addDias(t,60)+'" value="'+s.d+'"><div class="lb">Horário <small>reservas já feitas em cada horário (limite de 30)</small></div><div id="rs" class="slots" aria-live="polite"></div>';
   else if(m==="takeout")h+='<p class="sub">Peça e retire no restaurante</p>';
-  else h+='<p class="sub">Entrega em Belém · taxa única de R$ 8,00</p><p class="bairros"><b>Bairros atendidos:</b> '+BAIRROS.map(esc).join(", ")+'.</p>';
+  else h+='<p class="sub">Entrega em Belém · taxa única de R$ 8,00 · pedidos até as 21h</p>'+(delivEncerrado()?'<p class="err" role="alert">⛔ O delivery de hoje já encerrou (pedidos até as 21h). Você ainda pode reservar uma mesa ou pedir Take Out.</p>':'')+'<p class="sub" hidden></p><p class="bairros"><b>Bairros atendidos:</b> '+BAIRROS.map(esc).join(", ")+'.</p>';
   if(m!=="presencial")h+='<p class="muted small" id="rhint"></p>';
   h+='<label class="lb" for="rn">Nome</label><input id="rn" maxlength="80" autocomplete="name" value="'+esc(s.v.nome)+'">'+
    '<label class="lb" for="rt">Telefone com WhatsApp</label><input id="rt" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(91) 90000-0000" value="'+esc(s.v.tel)+'">';
@@ -757,6 +807,7 @@ var RES={
   if(m==="delivery")h+='<label class="lb" for="rb">Bairro</label><select id="rb"><option value="">Escolha o bairro…</option>'+BAIRROS.map(function(b){return '<option>'+esc(b)+'</option>'}).join("")+'</select>'+
    '<label class="lb" for="re2">Endereço</label><input id="re2" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">'+
    '<label class="terms"><input type="checkbox" id="rac"><span>'+esc(TERMOS)+'</span></label>';
+  h+='<div class="up" id="rup" hidden><h4>🥟 Que tal uma entradinha?</h4><p>Adicione ao seu pedido antes de pagar.</p><div class="upg" id="rupg"></div></div><p class="rtot" id="rtot" hidden></p>';
   h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Maquininha"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":"Cartão na maquininha")+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
   h+='<label class="lb" for="ro">Observações <small>(opcional)</small></label><textarea id="ro" rows="2" maxlength="300"></textarea>'+
    '<p class="err" id="re" role="alert"></p><button class="btn" id="rg" type="button">'+(m==="presencial"?"Confirmar reserva":"Enviar pedido")+'</button></div></section>';
@@ -779,6 +830,19 @@ var RES={
    q("#rs").onclick=function(e){var b=e.target.closest(".slot");if(!b||b.disabled)return;s.h=b.getAttribute("data-h");this.querySelectorAll(".slot").forEach(function(x){x.className="slot"+(x===b?" on":"")})};
   }
   if(q("#rm")){q("#rm").onclick=function(){s.n=Math.max(1,s.n-1);q("#rp").textContent=s.n};q("#rl").onclick=function(){s.n=Math.min(12,s.n+1);q("#rp").textContent=s.n}}
+  function pratosSel(){var o=[];el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sq=q('select[data-q="'+i+'"]'),sp=q('select[data-p="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";o.push(p)});return o}
+  function upRender(){
+   var box=q("#rup"),g=q("#rupg"),tt=q("#rtot"),ps=pratosSel();
+   var algum=ps.length>0;box.hidden=!algum;
+   if(algum){g.innerHTML=DISHES.map(function(d,i){if(d.cat!=="Entradinhas")return "";var c=q('#rpr input[data-i="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),on=c&&c.checked,n=on&&sq?parseInt(sq.value,10):0;
+    return '<div class="upc'+(on?" on":"")+'"><span class="e">'+d.emo+'</span><b>'+esc(d.nome)+'</b><small>'+esc(d.preco)+'</small>'+(on?'<div class="uq"><button type="button" data-up="-" data-i="'+i+'" aria-label="Menos">−</button><span>'+n+'</span><button type="button" data-up="+" data-i="'+i+'" aria-label="Mais">+</button></div>':'<button type="button" class="ab" data-up="+" data-i="'+i+'">+ Adicionar</button>')+'</div>'}).join("")}
+   var tv=totalPedido(ps,m==="delivery"?"delivery":m);tt.hidden=!(tv>0);if(tv>0)tt.innerHTML='Total: <b>'+brl(tv)+'</b> '+(m==="delivery"?'<small>(com taxa de entrega R$ 8,00)</small>':'');
+  }
+  q("#rupg").onclick=function(e){var b=e.target.closest("[data-up]");if(!b)return;var i=b.getAttribute("data-i"),c=q('#rpr input[data-i="'+i+'"]'),sq=q('select[data-q="'+i+'"]');if(!c||!sq)return;
+   var n=c.checked?parseInt(sq.value,10):0;n=b.getAttribute("data-up")==="+"?Math.min(9,n+1):n-1;
+   if(n<=0){c.checked=false;sq.disabled=true}else{c.checked=true;sq.disabled=false;sq.value=String(n)}
+   upRender()};
+  q("#rpr").addEventListener("change",function(){upRender()});
   q("#rpr").onchange=function(e){var c=e.target;if(c.type!=="checkbox")return;var i=c.getAttribute("data-i");[q('select[data-p="'+i+'"]'),q('select[data-q="'+i+'"]')].forEach(function(sel){if(sel){sel.disabled=!c.checked;if(!c.checked&&sel.hasAttribute("data-p"))sel.value=""}})};
   if(s.pre!=null){var pc=q('#rpr input[data-i="'+s.pre+'"]');if(pc){pc.checked=true;pc.dispatchEvent(new Event("change",{bubbles:true}));var pw=pc.closest(".pk");if(pw&&pw.scrollIntoView)setTimeout(function(){pw.scrollIntoView({block:"center"})},60)}s.pre=null}
   function pgTxt(){var d=q("#rpgd");if(d)d.textContent=s.pg==="Pix"?"O QR Code do Pix aparece depois de confirmar.":(m==="delivery"?"A maquininha vai com o entregador.":"Pague no restaurante, no cartão de crédito ou débito.")}
@@ -786,6 +850,7 @@ var RES={
   pgTxt();
   q("#rg").onclick=function(){
    var b=this,er=q("#re"),nome=q("#rn").value.trim(),tl=q("#rt").value.trim(),rotulo=b.textContent;er.textContent="";
+   if(m==="delivery"&&delivEncerrado()){er.textContent=MSG.encerrado;return}
    if(m==="presencial"&&!s.h){er.textContent="Escolha um horário.";return}
    if(nome.length<2){er.textContent="Informe seu nome.";q("#rn").focus();return}
    if(tl.replace(/\D/g,"").length<8){er.textContent="Informe um telefone com WhatsApp válido.";q("#rt").focus();return}
@@ -812,7 +877,7 @@ var RES={
    }).catch(function(){b.disabled=false;b.textContent=rotulo;er.textContent=MSG.x});
   };
   load();
-  CONTA.pre(el,m,q);
+  CONTA.pre(el,m,q);upRender();
  },
  done:function(el,r,codigo){
   var ped=r.tipo!=="presencial",chips='<li>'+(r.tipo==="presencial"?"🍽️":r.tipo==="takeout"?"🥡":"🛵")+' '+esc(TIPO_NOME[r.tipo])+'</li>';
@@ -1041,9 +1106,10 @@ var ADM={
  draw:function(){
   var a=this,el=a.el,sum=el.querySelector("#asum"),lst=el.querySelector("#alist");if(!sum||!lst)return;
   lst.className=a.view==="del"?"dvw":"rvw";
-  var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button><button type="button" data-a="view" data-v="dash" class="'+(a.view==="dash"?"on":"")+'">📊 Dashboard</button>';
+  var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button><button type="button" data-a="view" data-v="dash" class="'+(a.view==="dash"?"on":"")+'">📊 Dashboard</button><button type="button" data-a="view" data-v="cli" class="'+(a.view==="cli"?"on":"")+'">👥 Clientes</button>';
   var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq"),db=el.querySelector(".dbar"),hv=a.view!=="res";if(nb)nb.style.display=hv?"none":"";if(sq)sq.style.display=hv?"none":"";if(db)db.style.display=a.view==="dash"?"none":"";
   if(a.view==="dash"){sum.innerHTML="";a.drawDash(lst);return}
+  if(a.view==="cli"){sum.innerHTML="";a.drawCli(lst);return}
   if(a.fail){sum.innerHTML='<p class="err">Não foi possível carregar as reservas. Verifique a conexão.</p>';return}
   var rows=a.rows;
   if(a.view==='del'){var dp=rows.filter(function(r){return r.tipo==='delivery'&&r.status!=='cancelada'});sum.innerHTML='<div class="sumrow"><span><b>'+dp.length+'</b>entregas</span><span><b>'+dp.filter(function(r){return r.status==='concluido'}).length+'</b>entregues</span><span><b>'+dp.filter(function(r){return r.status==='confirmada'}).length+'</b>a entregar</span></div>';lst.innerHTML=a.rotasHtml(rows.filter(ehPedido));return}
@@ -1065,6 +1131,22 @@ var ADM={
   lst.innerHTML=html;
  },
 
+ drawCli:function(lst){
+  var a=this;
+  if(!a.cl){lst.innerHTML='<p class="muted">Carregando clientes…</p>';if(!a.clLoading){a.clLoading=true;api.clientes().then(function(r){a.cl=r;a.clLoading=false;if(a.view==="cli")a.draw()}).catch(function(){a.cl=[];a.clFail=true;a.clLoading=false;if(a.view==="cli")a.draw()})}return}
+  var f=(a.cf||"").toLowerCase(),rs=a.cl.filter(function(c){return !f||(c.usuario+" "+c.nome+" "+c.email+" "+c.telefone+" "+c.ends.map(function(e){return e.bairro+" "+e.endereco}).join(" ")).toLowerCase().indexOf(f)>-1});
+  lst.innerHTML='<div class="sumrow"><span><b>'+a.cl.length+'</b>clientes</span><span><b>'+a.cl.reduce(function(s,c){return s+c.pedidos},0)+'</b>pedidos</span></div>'+
+   '<input id="cfil" type="search" placeholder="Buscar cliente, telefone, bairro…" aria-label="Buscar cliente" value="'+esc(a.cf||"")+'"><button class="btn alt" type="button" data-a="csv">⬇️ Baixar lista (CSV)</button>'+
+   (a.clFail?'<p class="err">Não foi possível carregar a lista de clientes.</p>':'')+
+   (rs.length?rs.map(function(c){return '<div class="rc"><div class="rt"><b>'+esc(c.nome||c.usuario)+'</b><span class="tag">'+c.pedidos+' pedido(s)</span></div><p class="rm">👤 '+esc(c.usuario)+' · ✉️ '+esc(c.email)+'</p><p class="rm"><a class="zap" href="'+waHref({telefone:c.telefone,nome:c.nome||c.usuario})+'" target="_blank" rel="noopener">💬 '+esc(c.telefone)+'</a></p>'+
+    c.ends.map(function(e){return '<p class="rm">📍 '+esc((e.apelido?e.apelido+": ":"")+e.endereco)+' — '+esc(e.bairro)+'</p>'}).join("")+'</div>'}).join(""):'<p class="muted">Nenhum cliente cadastrado ainda.</p>');
+  var ci=lst.querySelector("#cfil");if(ci)ci.oninput=function(){a.cf=this.value;var pos=this.selectionStart;a.draw();var n=a.el.querySelector("#cfil");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}};
+ },
+ csv:function(){
+  var a=this,q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'},L=[["usuario","nome","email","telefone","enderecos","pedidos","cadastro"].join(",")];
+  (a.cl||[]).forEach(function(c){L.push([c.usuario,c.nome,c.email,c.telefone,c.ends.map(function(e){return (e.apelido?e.apelido+": ":"")+e.endereco+" - "+e.bairro}).join(" | "),c.pedidos,c.criado_em].map(q).join(","))});
+  try{var b=new Blob(["\ufeff"+L.join("\n")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="clientes-mirakuru.csv";document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},500)}catch(e){}
+ },
  loadDash:function(){
   var a=this,t=hojeBelem(),f=addDias(t,-(a.dias-1));
   api.range(f,t).then(function(r){a.dr=r;a.dfail=false;if(a.view==="dash")a.draw()}).catch(function(){a.dfail=true;if(a.view==="dash")a.draw()});
@@ -1113,7 +1195,8 @@ var ADM={
   else if(k==="slot"){var h=b.getAttribute("data-h");a.open=a.open===h?null:h;a.draw()}
   else if(k==="print"){window.print()}
   else if(k==="pago"){var r0=find();if(r0){var o0=String(r0.obs||""),n0=pagInfo(r0).pago?o0.replace(/\s*\[PAGO\]/g,""):(o0?o0+" ":"")+"[PAGO]";api.save(Object.assign({},r0,{obs:n0})).then(function(){a.load()}).catch(function(){a.fail=true;a.draw()})}}
-  else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;if(a.view==="dash")a.dr=null;a.draw()}
+  else if(k==="view"){a.view=b.getAttribute("data-v");a.open=null;if(a.view==="dash")a.dr=null;if(a.view==="cli")a.cl=null;a.draw()}
+  else if(k==="csv"){a.csv()}
   else if(k==="dias"){a.dias=parseInt(b.getAttribute("data-n"),10);a.dr=null;a.draw()}
   else if(k==="sai"){a.sai=b.getAttribute("data-s");a.draw()}
   else if(k==="up"||k==="dn"){a.mover(b.getAttribute("data-s"),id,k==="up"?-1:1)}
@@ -1204,7 +1287,8 @@ document.getElementById("eq").onclick=function(e){e.preventDefault();render("__a
 document.getElementById("ec").onclick=function(e){e.preventDefault();render(TAB_CONTA);window.scrollTo(0,0)};
 
 document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(g){render(g.getAttribute("data-go"));window.scrollTo(0,0)}});
-render(location.hash==="#admin"?"__admin":location.hash==="#conta"?TAB_CONTA:HOME);
+var goConta=false;try{goConta=sessionStorage.getItem("mk_conta")==="1";sessionStorage.removeItem("mk_conta")}catch(e){}
+render(location.hash==="#admin"?"__admin":(location.hash==="#conta"||goConta)?TAB_CONTA:HOME);
 </script>
 </body>
 </html>
