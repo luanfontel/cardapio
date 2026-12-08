@@ -812,7 +812,7 @@ var RES={
    '<label class="lb" for="re2">Endereço</label><input id="re2" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">'+
    '<label class="terms"><input type="checkbox" id="rac"><span>'+esc(TERMOS)+'</span></label>';
   h+='<div class="up" id="rup" hidden><h4>🥟 Que tal uma entradinha?</h4><p>Adicione ao seu pedido antes de pagar.</p><div class="upg" id="rupg"></div></div><div class="up" id="rub" hidden><h4>🥤 Quer uma bebida?</h4><p>Refrigerante R$ 7 · Suco R$ 10</p><div class="upg bv" id="rubg"></div></div><p class="rtot" id="rtot" hidden></p>';
-  h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Maquininha"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":"Cartão na maquininha")+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
+  if(m!=="presencial")h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Maquininha"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":"Cartão na maquininha")+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
   h+='<label class="lb" for="ro">Observações <small>(opcional)</small></label><textarea id="ro" rows="2" maxlength="300"></textarea>'+
    '<p class="err" id="re" role="alert"></p><button class="btn" id="rg" type="button">'+(m==="presencial"?"Confirmar reserva":"Enviar pedido")+'</button></div></section>';
   el.innerHTML=h;
@@ -852,7 +852,7 @@ var RES={
   q("#rpr").onchange=function(e){var c=e.target;if(c.type!=="checkbox")return;var i=c.getAttribute("data-i");[q('select[data-p="'+i+'"]'),q('select[data-q="'+i+'"]')].forEach(function(sel){if(sel){sel.disabled=!c.checked;if(!c.checked&&sel.hasAttribute("data-p"))sel.value=""}})};
   if(s.pre!=null){var pc=q('#rpr input[data-i="'+s.pre+'"]');if(pc){pc.checked=true;pc.dispatchEvent(new Event("change",{bubbles:true}));if(s.preP){var ps=q('select[data-p="'+s.pre+'"]');if(ps)ps.value=s.preP}var pw=pc.closest(".pk");if(pw&&pw.scrollIntoView)setTimeout(function(){pw.scrollIntoView({block:"center"})},60)}s.pre=null;s.preP=""}
   function pgTxt(){var d=q("#rpgd");if(d)d.textContent=s.pg==="Pix"?"O QR Code do Pix aparece depois de confirmar.":(m==="delivery"?"A maquininha vai com o entregador.":"Pague no restaurante, no cartão de crédito ou débito.")}
-  q("#rpg").onclick=function(e){var b=e.target.closest("[data-pg]");if(!b)return;s.pg=b.getAttribute("data-pg");this.querySelectorAll("button").forEach(function(x){var on=x===b;x.className=on?"on":"";x.setAttribute("aria-selected",on)});pgTxt()};
+  if(q("#rpg"))q("#rpg").onclick=function(e){var b=e.target.closest("[data-pg]");if(!b)return;s.pg=b.getAttribute("data-pg");this.querySelectorAll("button").forEach(function(x){var on=x===b;x.className=on?"on":"";x.setAttribute("aria-selected",on)});pgTxt()};
   pgTxt();
   q("#rg").onclick=function(){
    var b=this,er=q("#re"),nome=q("#rn").value.trim(),tl=q("#rt").value.trim(),rotulo=b.textContent;er.textContent="";
@@ -864,7 +864,7 @@ var RES={
    el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
    if(m!=="presencial"&&!pratos.length){er.textContent="Escolha pelo menos um prato.";return}
    if(!s.guest){var me=this,go=function(){s.guest=true;me.onclick()};api.cSession().then(function(pr){if(pr&&!pr.incompleto)go();else RES.gate(el,go)}).catch(function(){RES.gate(el,go)});return}
-   var obs=("Pagamento: "+s.pg+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
+   var obs=("Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
    if(m==="presencial"){info={tipo:m,data:s.d,horario:s.h,nome:nome,telefone:tl,pessoas:s.n,pratos:pratos,obs:obs};req=api.create(info)}
    else{
     info={tipo:m,nome:nome,telefone:tl,pessoas:m==="takeout"?s.n:null,pratos:pratos,obs:obs};
@@ -906,7 +906,7 @@ var RES={
    '<ul class="chips">'+chips+'</ul>'+(r.pratos.length?'<p class="sub">'+r.pratos.map(esc).join("<br>")+'</p>':'')+
    (r.tipo==="delivery"?'<p class="muted">Entrega em: '+esc(r.endereco)+'</p>':'')+
    '<p class="muted">Para alterar ou cancelar, fale com o restaurante informando o código.</p>'+
-   (r.pag==="Pix"?'<div class="paywrap">'+pagHtml(true,totalPedido(r.pratos,r.tipo))+'</div>':'<div class="pay"><h3>Cartão na maquininha</h3><p class="muted">💳 Você escolheu pagar no cartão: '+(ped&&r.tipo==="delivery"?'a maquininha vai com o entregador.':'é só pagar no restaurante.')+'</p></div>')+'<button class="btn" id="rn2" type="button">Fazer outro</button></div></section>';
+   (r.tipo==="presencial"?'<div class="pay"><h3>Pagamento no restaurante</h3><p class="muted">💳 O pagamento é feito aqui no restaurante, no fim da refeição.</p></div>':r.pag==="Pix"?'<div class="paywrap">'+pagHtml(true,totalPedido(r.pratos,r.tipo))+'</div>':'<div class="pay"><h3>Cartão na maquininha</h3><p class="muted">💳 Você escolheu pagar no cartão: '+(ped&&r.tipo==="delivery"?'a maquininha vai com o entregador.':'é só pagar no restaurante.')+'</p></div>')+'<button class="btn" id="rn2" type="button">Fazer outro</button></div></section>';
   pagMount(el,totalPedido(r.pratos,r.tipo));
   el.querySelector("#rn2").onclick=function(){RES.show(el)};
   window.scrollTo(0,0);
@@ -951,10 +951,10 @@ function hhmm(iso){var m=minBelem(iso);return ("0"+Math.floor(m/60)).slice(-2)+"
 function nomePrato(p){var q=/^(\d+)x\s+(.*)$/.exec(p);return (q?q[2]:p).replace(/\s*\(.*\)\s*$/,"")}
 var ADM={
  d:null,rows:[],hor:[],ord:{},msg:{},view:"res",sai:null,dias:30,dr:null,dfail:false,open:null,q:"",tm:null,el:null,del:null,modal:false,editing:null,warned:false,fp:"",sel:{},delsel:false,ped:null,
- stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.el)this.el.onclick=null;this.modal=false},
+ stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.el){this.el.onclick=null;try{api.logout()}catch(e){}}this.modal=false},
  show:function(el){
   var a=this;a.stop();a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';
-  api.session().then(function(ok){ok?a.panel():a.login()}).catch(function(){a.login()});
+  api.logout().then(function(){a.login()},function(){a.login()});
  },
  login:function(){
   var a=this,el=a.el;
