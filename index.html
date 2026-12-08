@@ -105,6 +105,7 @@ footer strong{font:400 18px Anton,"Arial Narrow",Impact,sans-serif;letter-spacin
 .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--gold);color:var(--ink);white-space:nowrap}
 .s-cancelada .tag{background:#5a3b36;color:var(--text)}.s-nao_compareceu .tag{background:#8a3a2a;color:#fff}.s-compareceu .tag{background:#6fcf97}
 .rm{margin:4px 0 0;font-size:14px;color:var(--muted)}.rm a{color:var(--gold)}.rm code{color:var(--text);font-weight:700}
+.comp{margin:16px 0 8px;padding:16px;border:3px solid #25D366;background:#0f1a12;text-align:center}.comp .cb{display:block;font:400 30px/1.1 Anton,sans-serif;letter-spacing:.05em;color:#25D366;text-transform:uppercase}.comp p{margin:10px 0 14px;font:500 16px/1.4 Poppins,sans-serif;color:#fff}.comp .btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#06210f;text-decoration:none;width:100%;margin:0;font-size:18px}.comp .btn.wa svg{width:24px;height:24px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.acts .btn{width:auto;flex:1;margin:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:start center;padding:16px;z-index:20;overflow:auto}
 .mb{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;width:100%;max-width:460px;margin-top:6vh}
@@ -466,6 +467,7 @@ list.addEventListener("click",function(e){var a=e.target.closest(".arr");if(!a)r
 /* ===================== RESERVAS (cliente + painel admin) ===================== */
 var CFG=window.MK_CONFIG||{};
 var LIVE=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
+var ENTREGA_H=["19:00","19:30","20:00","20:30"];
 var CAP=30,SLOTS=["19:00","19:30","20:00","20:30","21:00","21:30","22:00"];
 var STATUS={confirmada:"Confirmada",compareceu:"Compareceu",nao_compareceu:"Não compareceu",cancelada:"Cancelada",concluido:"Concluído"};
 var TIPO_NOME={presencial:"Presencial",takeout:"Take Out",delivery:"Delivery"};
@@ -640,10 +642,13 @@ function copiar(txt,btn){
  function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}
  try{navigator.clipboard.writeText(txt).then(ok,fallback)}catch(e){fallback()}
 }
-function pagHtml(soPix,valor){
+function compHtml(valor,r){var t="Olá! Segue o comprovante do Pix do meu pedido "+((r&&r.codigo)||"")+" no Mirakuru"+((r&&r.nome)?" ("+r.nome+")":"")+(valor>0?", no valor de "+brl(valor):"")+". 🧾";var u="https://wa.me/5591985151515?text="+encodeURIComponent(t);
+ return '<div class="comp" role="alert"><b class="cb">⚠️ ENVIE O COMPROVANTE</b><p>Depois de pagar o Pix, <b>envie o comprovante para o WhatsApp do Mirakuru</b> para confirmar o seu pagamento. Seu pedido só é confirmado depois que recebermos o comprovante.</p><a class="btn wa" href="'+u+'" target="_blank" rel="noopener">'+WAICON+' Enviar comprovante no WhatsApp</a></div>'}
+function pagHtml(soPix,valor,r){
  return '<div class="pay"><h3>Pix</h3>'+(valor>0?'<div class="vpag"><span>Valor a pagar</span><b>'+brl(valor)+'</b></div>':'')+'<p class="muted">Chave Pix (aleatória):</p><div class="key">'+esc(PIX_CHAVE)+'</div>'+
   '<div class="pqr" aria-label="QR Code do Pix"></div>'+
   '<div class="acts"><button class="btn" type="button" data-copy="chave">Copiar chave Pix</button><button class="btn alt" type="button" data-copy="br">Pix copia e cola</button></div>'+
+  (soPix?compHtml(valor,r):'')+
   (valor>0?'<p class="muted small">O QR Code e o “copia e cola” já levam o valor de '+brl(valor)+'. Se for pela chave, digite este valor no app do banco.</p>':'<p class="muted small">O Pix é sem valor definido: digite o valor do seu pedido no app do banco.</p>')+
   (soPix?'':'<h3>Cartão</h3><p class="muted">💳 Crédito ou débito: <b>apenas na maquininha</b>. Não temos pagamento online no cartão.</p>')+'</div>';
 }
@@ -792,7 +797,7 @@ var CONTA={
  }
 };
 var RES={
- d:null,h:null,n:2,pg:"Pix",mode:"presencial",v:{nome:"",tel:""},
+ d:null,h:null,dh:null,n:2,pg:"Pix",mode:"presencial",v:{nome:"",tel:""},
  show:function(el){
   var s=this,t=hojeBelem(),m=s.mode;s.d=(s.d&&s.d>=t)?s.d:t;s.h=null;s.n=2;
   var seg=["presencial","takeout","delivery"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===m)+'" class="'+(k===m?"on":"")+'" data-m="'+k+'">'+TIPO_NOME[k]+'</button>'}).join("");
@@ -812,6 +817,7 @@ var RES={
   h+='<div class="lb">Quais pratos'+(m==="presencial"?' <small>(opcional)</small>':'')+'</div><div id="rpr">'+pr+'</div>';
   if(m==="delivery")h+='<label class="lb" for="rb">Bairro</label><select id="rb"><option value="">Escolha o bairro…</option>'+BAIRROS.map(function(b){return '<option>'+esc(b)+'</option>'}).join("")+'</select>'+
    '<label class="lb" for="re2">Endereço</label><input id="re2" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">'+
+   '<div class="lb">Horário da entrega</div><div class="slots" id="rdh" role="radiogroup" aria-label="Horário da entrega">'+ENTREGA_H.map(function(x){var ok=x>horaBelem();return '<button type="button" class="slot'+(x===s.dh?" on":"")+'" data-dh="'+x+'"'+(ok?"":" disabled")+' role="radio" aria-checked="'+(x===s.dh)+'">'+hh(x)+'</button>'}).join("")+'</div>'+
    '<label class="terms"><input type="checkbox" id="rac"><span>'+esc(TERMOS)+'</span></label>';
   h+='<div class="up" id="rup" hidden><h4>🥟 Que tal uma entradinha?</h4><p>Adicione ao seu pedido antes de pagar.</p><div class="upg" id="rupg"></div></div><div class="up" id="rub" hidden><h4>🥤 Quer uma bebida?</h4><p>Refrigerante R$ 7 · Suco R$ 10 · Cerveja a partir de R$ 14</p><div class="upg bv" id="rubg"></div></div><p class="rtot" id="rtot" hidden></p>';
   if(m!=="presencial")h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Maquininha"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":"Cartão na maquininha")+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
@@ -820,6 +826,7 @@ var RES={
   el.innerHTML=h;
   var q=function(i){return el.querySelector(i)};
   function guarda(){s.v={nome:q("#rn").value,tel:q("#rt").value}}
+  if(q("#rdh"))q("#rdh").onclick=function(e){var b=e.target.closest("[data-dh]");if(!b||b.disabled)return;s.dh=b.getAttribute("data-dh");this.querySelectorAll("button").forEach(function(x){var on=x===b;x.className="slot"+(on?" on":"");x.setAttribute("aria-checked",on)})};
 
   el.querySelector(".seg").onclick=function(e){var b=e.target.closest("[data-m]");if(!b||b.getAttribute("data-m")===s.mode)return;guarda();s.mode=b.getAttribute("data-m");s.show(el)};
   function load(){
@@ -860,13 +867,14 @@ var RES={
    var b=this,er=q("#re"),nome=q("#rn").value.trim(),tl=q("#rt").value.trim(),rotulo=b.textContent;er.textContent="";
    if(m==="delivery"&&delivEncerrado()){er.textContent=MSG.encerrado;return}
    if(m==="presencial"&&!s.h){er.textContent="Escolha um horário.";return}
+   if(m==="delivery"&&!s.dh){er.textContent="Escolha o horário da entrega.";return}
    if(nome.length<2){er.textContent="Informe seu nome.";q("#rn").focus();return}
    if(tl.replace(/\D/g,"").length<8){er.textContent="Informe um telefone com WhatsApp válido.";q("#rt").focus();return}
    var pratos=[];
    el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
    if(m!=="presencial"&&!pratos.length){er.textContent="Escolha pelo menos um prato.";return}
    if(!s.guest){var me=this,go=function(){s.guest=true;me.onclick()};api.cSession().then(function(pr){if(pr&&!pr.incompleto)go();else RES.gate(el,go)}).catch(function(){RES.gate(el,go)});return}
-   var obs=("Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
+   var obs=((m==="delivery"?"Entrega: "+hh(s.dh)+" | ":"")+"Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
    if(m==="presencial"){info={tipo:m,data:s.d,horario:s.h,nome:nome,telefone:tl,pessoas:s.n,pratos:pratos,obs:obs};req=api.create(info)}
    else{
     info={tipo:m,nome:nome,telefone:tl,pessoas:m==="takeout"?s.n:null,pratos:pratos,obs:obs};
@@ -908,7 +916,7 @@ var RES={
    '<ul class="chips">'+chips+'</ul>'+(r.pratos.length?'<p class="sub">'+r.pratos.map(esc).join("<br>")+'</p>':'')+
    (r.tipo==="delivery"?'<p class="muted">Entrega em: '+esc(r.endereco)+'</p>':'')+
    '<p class="muted">Para alterar ou cancelar, fale com o restaurante informando o código.</p>'+
-   (r.tipo==="presencial"?'<div class="pay"><h3>Pagamento no restaurante</h3><p class="muted">💳 O pagamento é feito aqui no restaurante, no fim da refeição.</p></div>':r.pag==="Pix"?'<div class="paywrap">'+pagHtml(true,totalPedido(r.pratos,r.tipo))+'</div>':'<div class="pay"><h3>Cartão na maquininha</h3><p class="muted">💳 Você escolheu pagar no cartão: '+(ped&&r.tipo==="delivery"?'a maquininha vai com o entregador.':'é só pagar no restaurante.')+'</p></div>')+'<button class="btn" id="rn2" type="button">Fazer outro</button></div></section>';
+   (r.tipo==="presencial"?'<div class="pay"><h3>Pagamento no restaurante</h3><p class="muted">💳 O pagamento é feito aqui no restaurante, no fim da refeição.</p></div>':r.pag==="Pix"?'<div class="paywrap">'+pagHtml(true,totalPedido(r.pratos,r.tipo),r)+'</div>':'<div class="pay"><h3>Cartão na maquininha</h3><p class="muted">💳 Você escolheu pagar no cartão: '+(ped&&r.tipo==="delivery"?'a maquininha vai com o entregador.':'é só pagar no restaurante.')+'</p></div>')+'<button class="btn" id="rn2" type="button">Fazer outro</button></div></section>';
   pagMount(el,totalPedido(r.pratos,r.tipo));
   el.querySelector("#rn2").onclick=function(){RES.show(el)};
   window.scrollTo(0,0);
