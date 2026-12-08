@@ -546,6 +546,7 @@ function demoApi(){var adm=false;return{
  },
  login:function(e,s){adm=(s==="demo");return Promise.resolve(adm?{ok:true}:{ok:false,erro:"Modo demonstração: use a senha demo."})},
  session:function(){return Promise.resolve(adm)},
+ recentes:function(){return Promise.resolve(demoData.map(function(r){return r.id}))},
  logout:function(){adm=false;return Promise.resolve()},
  horarios:function(){return Promise.resolve(SLOTS.map(function(h){return{horario:h,capacidade:CAP,ativo:true}}))},
  list:function(d){return Promise.resolve(demoData.filter(function(r){return r.data===d}).sort(ordem))},
@@ -612,6 +613,7 @@ function liveApi(){
   session:function(){return sb.auth.getSession().then(function(x){if(!x.data||!x.data.session)return false;return sb.rpc("sou_admin").then(function(y){return y.data===true})})},
   logout:function(){return sb.auth.signOut()},
   horarios:function(){return sb.from("horarios").select("horario,capacidade,ativo").order("horario").then(chk).then(norm)},
+  recentes:function(){return sb.from("reservas").select("id").order("criado_em",{ascending:false}).limit(40).then(chk).then(function(r){return r.map(function(x){return x.id})})},
   list:function(d){return sb.from("reservas").select("*").eq("data",d).order("horario").order("criado_em").then(chk).then(norm)},
   range:function(f,t){return sb.from("reservas").select("*").gte("data",f).lte("data",t).order("data").limit(5000).then(chk).then(norm)},
   search:function(q){q=q.replace(/[,()%*\\]/g,"");return sb.from("reservas").select("*").or("nome.ilike.%"+q+"%,telefone.ilike.%"+q+"%,codigo.ilike.%"+q+"%").order("data",{ascending:false}).limit(50).then(chk).then(norm)},
@@ -949,12 +951,16 @@ function despGet(){try{return JSON.parse(localStorage.getItem("mk_desp")||"{}")}
 function despSet(o){try{localStorage.setItem("mk_desp",JSON.stringify(o))}catch(e){}}
 function hhmm(iso){var m=minBelem(iso);return ("0"+Math.floor(m/60)).slice(-2)+"h"+("0"+m%60).slice(-2)}
 function nomePrato(p){var q=/^(\d+)x\s+(.*)$/.exec(p);return (q?q[2]:p).replace(/\s*\(.*\)\s*$/,"")}
+var AC=null;
+function audioUnlock(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AC)AC=new C();if(AC.state==="suspended")AC.resume()}catch(e){}}
+["pointerdown","keydown","touchstart"].forEach(function(ev){document.addEventListener(ev,audioUnlock,{passive:true})});
+function beepPedido(){try{audioUnlock();if(!AC)return;var t=AC.currentTime;[[880,0],[1320,0.18]].forEach(function(n){var o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=n[0];g.gain.setValueAtTime(0.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(0.4,t+n[1]+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+n[1]+0.4);o.connect(g);g.connect(AC.destination);o.start(t+n[1]);o.stop(t+n[1]+0.45)})}catch(e){}}
 var ADM={
  d:null,rows:[],hor:[],ord:{},msg:{},view:"res",sai:null,dias:30,dr:null,dfail:false,open:null,q:"",tm:null,el:null,del:null,modal:false,editing:null,warned:false,fp:"",sel:{},delsel:false,ped:null,
- stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.el){this.el.onclick=null;try{api.logout()}catch(e){}}this.modal=false},
+ stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.nt){clearInterval(this.nt);this.nt=null}if(this.el){this.el.onclick=null}this.modal=false},
  show:function(el){
   var a=this;a.stop();a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';
-  api.logout().then(function(){a.login()},function(){a.login()});
+  api.session().then(function(ok){if(ok)a.panel();else a.login()},function(){a.login()});
  },
  login:function(){
   var a=this,el=a.el;
@@ -973,7 +979,7 @@ var ADM={
  },
  panel:function(){
   var a=this,el=a.el;a.d=a.d||hojeBelem();a.q="";a.open=null;a.del=null;
-  el.innerHTML='<section class="card"><div class="info rv adm"><div class="ahead"><h2>Reservas</h2><button class="mini" data-a="out" type="button">Sair</button></div>'+
+  el.innerHTML='<section class="card"><div class="info rv adm"><div class="ahead"><h2>Reservas</h2><span><button class="mini" data-a="snd" id="asnd" type="button" aria-label="Aviso sonoro">🔔</button> <button class="mini" data-a="out" type="button">Sair</button></span></div>'+
    '<div class="vseg" id="avs"></div><div class="dbar"><button class="mini" data-a="prev" type="button" aria-label="Dia anterior">‹</button><input id="ad" type="date" value="'+a.d+'" aria-label="Data"><button class="mini" data-a="next" type="button" aria-label="Próximo dia">›</button><button class="mini" data-a="today" type="button">Hoje</button></div>'+
    '<input id="aq" type="search" placeholder="Buscar nome, telefone ou código" aria-label="Buscar reserva">'+
    '<div id="asum"></div><div id="alist"></div><button class="btn" data-a="new" type="button">＋ Nova reserva</button><div id="amod"></div></div></section>';
@@ -982,6 +988,15 @@ var ADM={
   el.querySelector("#ad").onchange=function(){if(this.value){a.d=this.value;a.q="";el.querySelector("#aq").value="";a.open=null;a.load()}};
   var tq;el.querySelector("#aq").oninput=function(){var v=this.value.trim();clearTimeout(tq);tq=setTimeout(function(){a.q=v;a.load()},300)};
   a.load();a.tm=setInterval(function(){if(!a.modal&&!a.q)a.load()},30000);
+  a.seen=null;a.vigia();a.nt=setInterval(function(){a.vigia()},10000);
+ },
+ vigia:function(){
+  var a=this;if(!api.recentes)return;
+  api.recentes().then(function(ids){
+   if(a.seen===null){a.seen={};ids.forEach(function(i){a.seen[i]=1});return}
+   var novos=ids.filter(function(i){return !a.seen[i]});ids.forEach(function(i){a.seen[i]=1});
+   if(novos.length){beepPedido();if(!a.modal&&!a.q)a.load()}
+  }).catch(function(){});
  },
  load:function(){
   var a=this;
@@ -1206,7 +1221,8 @@ var ADM={
  },
  act:function(b){
   var a=this,el=a.el,k=b.getAttribute("data-a"),id=b.getAttribute("data-id"),find=function(){return a.rows.filter(function(r){return r.id===id})[0]};
-  if(k==="out"){api.logout().then(function(){a.stop();a.login()})}
+  if(k==="snd"){audioUnlock();beepPedido()}
+  else if(k==="out"){api.logout().then(function(){a.stop();a.login()})}
   else if(k==="prev"||k==="next"||k==="today"){a.d=k==="today"?hojeBelem():addDias(a.d,k==="prev"?-1:1);a.q="";el.querySelector("#aq").value="";el.querySelector("#ad").value=a.d;a.open=null;a.load()}
   else if(k==="blk"){var hb=b.getAttribute("data-h"),on=b.getAttribute("data-on")==="1";b.disabled=true;
     api.bloquear(a.d,hb,on).then(function(){a.load()}).catch(function(){a.fail=true;a.draw()})}
