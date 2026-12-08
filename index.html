@@ -129,6 +129,7 @@ footer strong{font:400 18px Anton,"Arial Narrow",Impact,sans-serif;letter-spacin
 .tp{display:inline-block;font:400 12px Anton,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;margin-right:4px;vertical-align:1px}
 .tp-takeout{background:var(--gold);color:var(--ink)}.tp-delivery{background:var(--accent);color:var(--ink)}
 .s-concluido .tag{background:#6fcf97}
+.rc.s-concluido{background:#12351f;border:2px solid #2ecc71;box-shadow:0 0 0 1px rgba(46,204,113,.35)}.rc.s-concluido .rt b,.rc.s-concluido .rm,.rc.s-concluido .rp{color:#eafff1}.rc.s-concluido .tag{background:#2ecc71;color:#06210f}
 .sc.ped .sh b{font-size:24px}.sumrow span{min-width:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;padding:18px 16px 8px}
 .tile{display:flex;flex-direction:column;cursor:pointer;min-width:0}
@@ -811,13 +812,13 @@ var RES={
   else if(m==="takeout")h+='<p class="sub">Peça e retire no restaurante</p>';
   else h+='<p class="sub">Entrega em Belém · taxa única de R$ 8,00 · pedidos até as 21h</p>'+(delivEncerrado()?'<p class="err" role="alert">⛔ O delivery de hoje já encerrou (pedidos até as 21h). Você ainda pode reservar uma mesa ou pedir Take Out.</p>':'')+'<p class="sub" hidden></p><p class="bairros"><b>Bairros atendidos:</b> '+BAIRROS.map(esc).join(", ")+'.</p>';
   if(m!=="presencial")h+='<p class="muted small" id="rhint"></p>';
+  if(m==="delivery")h+='<div class="lb">Horário de saída da entrega</div><div class="slots" id="rdh" role="radiogroup" aria-label="Horário da entrega">'+SAIDAS.map(function(sd){var x=sd.txt,ok=minBelem(new Date().toISOString())<=sd.lim;return '<button type="button" class="slot'+(x===s.dh?" on":"")+'" data-dh="'+x+'"'+(ok?"":" disabled")+' role="radio" aria-checked="'+(x===s.dh)+'">'+x+'</button>'}).join("")+'</div>';
   h+='<label class="lb" for="rn">Nome</label><input id="rn" maxlength="80" autocomplete="name" value="'+esc(s.v.nome)+'">'+
    '<label class="lb" for="rt">Telefone com WhatsApp</label><input id="rt" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(91) 90000-0000" value="'+esc(s.v.tel)+'">';
   if(m!=="delivery")h+='<div class="lb">Quantas pessoas</div><div class="step"><button type="button" id="rm" aria-label="Menos uma pessoa">−</button><b id="rp">2</b><button type="button" id="rl" aria-label="Mais uma pessoa">+</button></div>';
   h+='<div class="lb">Quais pratos'+(m==="presencial"?' <small>(opcional)</small>':'')+'</div><div id="rpr">'+pr+'</div>';
   if(m==="delivery")h+='<label class="lb" for="rb">Bairro</label><select id="rb"><option value="">Escolha o bairro…</option>'+BAIRROS.map(function(b){return '<option>'+esc(b)+'</option>'}).join("")+'</select>'+
    '<label class="lb" for="re2">Endereço</label><input id="re2" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">'+
-   '<div class="lb">Horário da entrega</div><div class="slots" id="rdh" role="radiogroup" aria-label="Horário da entrega">'+ENTREGA_H.map(function(x){var ok=x>horaBelem();return '<button type="button" class="slot'+(x===s.dh?" on":"")+'" data-dh="'+x+'"'+(ok?"":" disabled")+' role="radio" aria-checked="'+(x===s.dh)+'">'+hh(x)+'</button>'}).join("")+'</div>'+
    '<label class="terms"><input type="checkbox" id="rac"><span>'+esc(TERMOS)+'</span></label>';
   h+='<div class="up" id="rup" hidden><h4>🥟 Que tal uma entradinha?</h4><p>Adicione ao seu pedido antes de pagar.</p><div class="upg" id="rupg"></div></div><div class="up" id="rub" hidden><h4>🥤 Quer uma bebida?</h4><p>Refrigerante R$ 7 · Suco R$ 10 · Cerveja a partir de R$ 14</p><div class="upg bv" id="rubg"></div></div><p class="rtot" id="rtot" hidden></p>';
   if(m!=="presencial")h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Maquininha"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":"Cartão na maquininha")+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
@@ -874,7 +875,7 @@ var RES={
    el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
    if(m!=="presencial"&&!pratos.length){er.textContent="Escolha pelo menos um prato.";return}
    if(!s.guest){var me=this,go=function(){s.guest=true;me.onclick()};api.cSession().then(function(pr){if(pr&&!pr.incompleto)go();else RES.gate(el,go)}).catch(function(){RES.gate(el,go)});return}
-   var obs=((m==="delivery"?"Entrega: "+hh(s.dh)+" | ":"")+"Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
+   var obs=((m==="delivery"?"Entrega: saída das "+s.dh+" | ":"")+"Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
    if(m==="presencial"){info={tipo:m,data:s.d,horario:s.h,nome:nome,telefone:tl,pessoas:s.n,pratos:pratos,obs:obs};req=api.create(info)}
    else{
     info={tipo:m,nome:nome,telefone:tl,pessoas:m==="takeout"?s.n:null,pratos:pratos,obs:obs};
@@ -929,7 +930,7 @@ var RES={
 var ORIGEM="Mirakuru Street Food, Belém - PA";
 var SAIDAS=[{id:"s1",lim:1130,txt:"18h50",ate:"18h50"},{id:"s2",lim:1190,txt:"19h50",ate:"19h50"},{id:"s3",lim:1250,txt:"20h50",ate:"20h50"},{id:"s4",lim:1310,txt:"22h00",ate:"21h50"}];
 function minBelem(iso){var h=0,m=0;new Intl.DateTimeFormat("en-GB",{timeZone:"America/Belem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso)).forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});return h*60+m}
-function saidaDe(r){var t=minBelem(r.criado_em||new Date().toISOString());for(var i=0;i<SAIDAS.length;i++)if(t<=SAIDAS[i].lim)return SAIDAS[i].id;return "fora"}
+function saidaDe(r){var mm=/Entrega: saída das (\d\dh\d\d)/.exec(r.obs||"");if(mm)for(var j=0;j<SAIDAS.length;j++)if(SAIDAS[j].txt===mm[1])return SAIDAS[j].id;var t=minBelem(r.criado_em||new Date().toISOString());for(var i=0;i<SAIDAS.length;i++)if(t<=SAIDAS[i].lim)return SAIDAS[i].id;return "fora"}
 function endTxt(r){return String(r.endereco||"").trim()+", "+String(r.bairro||"").trim()+", Belém - PA"}
 function mapsLinks(stops){
   var out=[],i=0,o=ORIGEM,n=0;
