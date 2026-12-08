@@ -821,7 +821,7 @@ var RES={
    '<label class="lb" for="re2">Endereço</label><input id="re2" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">'+
    '<label class="terms"><input type="checkbox" id="rac"><span>'+esc(TERMOS)+'</span></label>';
   h+='<div class="up" id="rup" hidden><h4>🥟 Que tal uma entradinha?</h4><p>Adicione ao seu pedido antes de pagar.</p><div class="upg" id="rupg"></div></div><div class="up" id="rub" hidden><h4>🥤 Quer uma bebida?</h4><p>Refrigerante R$ 7 · Suco R$ 10 · Cerveja a partir de R$ 14</p><div class="upg bv" id="rubg"></div></div><p class="rtot" id="rtot" hidden></p>';
-  if(m!=="presencial")h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Maquininha"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":"Cartão na maquininha")+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
+  if(m!=="presencial")h+='<div class="lb">Forma de pagamento</div><div class="seg" id="rpg" role="tablist">'+["Pix","Débito","Crédito"].map(function(k){return '<button type="button" role="tab" aria-selected="'+(k===s.pg)+'" class="'+(k===s.pg?"on":"")+'" data-pg="'+k+'">'+(k==="Pix"?"Pix":(k==="Débito"?"Cartão de débito":"Cartão de crédito"))+'</button>'}).join("")+'</div><p class="muted small" id="rpgd"></p>';
   h+='<label class="lb" for="ro">Observações <small>(opcional)</small></label><textarea id="ro" rows="2" maxlength="300"></textarea>'+
    '<p class="err" id="re" role="alert"></p><button class="btn" id="rg" type="button">'+(m==="presencial"?"Confirmar reserva":"Enviar pedido")+'</button></div></section>';
   el.innerHTML=h;
@@ -861,7 +861,7 @@ var RES={
   q("#rpr").addEventListener("change",function(){upRender()});
   q("#rpr").onchange=function(e){var c=e.target;if(c.type!=="checkbox")return;var i=c.getAttribute("data-i");[q('select[data-p="'+i+'"]'),q('select[data-q="'+i+'"]')].forEach(function(sel){if(sel){sel.disabled=!c.checked;if(!c.checked&&sel.hasAttribute("data-p"))sel.value=""}})};
   if(s.pre!=null){var pc=q('#rpr input[data-i="'+s.pre+'"]');if(pc){pc.checked=true;pc.dispatchEvent(new Event("change",{bubbles:true}));if(s.preP){var ps=q('select[data-p="'+s.pre+'"]');if(ps)ps.value=s.preP}var pw=pc.closest(".pk");if(pw&&pw.scrollIntoView)setTimeout(function(){pw.scrollIntoView({block:"center"})},60)}s.pre=null;s.preP=""}
-  function pgTxt(){var d=q("#rpgd");if(d)d.textContent=s.pg==="Pix"?"O QR Code do Pix aparece depois de confirmar.":(m==="delivery"?"A maquininha vai com o entregador.":"Pague no restaurante, no cartão de crédito ou débito.")}
+  function pgTxt(){var d=q("#rpgd");if(d)d.textContent=s.pg==="Pix"?"O QR Code do Pix aparece depois de confirmar.":(m==="delivery"?"A maquininha ("+s.pg.toLowerCase()+") vai com o entregador.":"Pague no restaurante, no "+s.pg.toLowerCase()+".")}
   if(q("#rpg"))q("#rpg").onclick=function(e){var b=e.target.closest("[data-pg]");if(!b)return;s.pg=b.getAttribute("data-pg");this.querySelectorAll("button").forEach(function(x){var on=x===b;x.className=on?"on":"";x.setAttribute("aria-selected",on)});pgTxt()};
   pgTxt();
   q("#rg").onclick=function(){
@@ -917,7 +917,7 @@ var RES={
    '<ul class="chips">'+chips+'</ul>'+(r.pratos.length?'<p class="sub">'+r.pratos.map(esc).join("<br>")+'</p>':'')+
    (r.tipo==="delivery"?'<p class="muted">Entrega em: '+esc(r.endereco)+'</p>':'')+
    '<p class="muted">Para alterar ou cancelar, fale com o restaurante informando o código.</p>'+
-   (r.tipo==="presencial"?'<div class="pay"><h3>Pagamento no restaurante</h3><p class="muted">💳 O pagamento é feito aqui no restaurante, no fim da refeição.</p></div>':r.pag==="Pix"?'<div class="paywrap">'+pagHtml(true,totalPedido(r.pratos,r.tipo),r)+'</div>':'<div class="pay"><h3>Cartão na maquininha</h3><p class="muted">💳 Você escolheu pagar no cartão: '+(ped&&r.tipo==="delivery"?'a maquininha vai com o entregador.':'é só pagar no restaurante.')+'</p></div>')+'<button class="btn" id="rn2" type="button">Fazer outro</button></div></section>';
+   (r.tipo==="presencial"?'<div class="pay"><h3>Pagamento no restaurante</h3><p class="muted">💳 O pagamento é feito aqui no restaurante, no fim da refeição.</p></div>':r.pag==="Pix"?'<div class="paywrap">'+pagHtml(true,totalPedido(r.pratos,r.tipo),r)+'</div>':'<div class="pay"><h3>Cartão'+(r.pag==="Débito"||r.pag==="Crédito"?" de "+r.pag.toLowerCase():"")+'</h3><p class="muted">💳 Você escolheu pagar no cartão: '+(ped&&r.tipo==="delivery"?'a maquininha vai com o entregador.':'é só pagar no restaurante.')+'</p><p><b>Valor a pagar: '+brl(totalPedido(r.pratos,r.tipo))+'</b></p></div>')+'<button class="btn" id="rn2" type="button">Fazer outro</button></div></section>';
   pagMount(el,totalPedido(r.pratos,r.tipo));
   el.querySelector("#rn2").onclick=function(){RES.show(el)};
   window.scrollTo(0,0);
@@ -939,14 +939,14 @@ function mapsLinks(stops){
     o=dest;i+=10;n++}
   return out;
 }
-function pagInfo(r){var o=String(r.obs||""),m=/Pagamento:\s*(Pix|Maquininha)/i.exec(o);return{metodo:m?m[1]:"",pago:/\[PAGO\]/.test(o)}}
-function obsLimpa(r){return String(r.obs||"").replace(/\[PAGO\]/g,"").replace(/Pagamento:\s*(Pix|Maquininha)\.?/ig,"").replace(/^[\s|·.,-]+|[\s|·.,-]+$/g,"")}
-function pagTag(r){var p=pagInfo(r);return p.pago?"✅ Pago"+(p.metodo?" ("+p.metodo+")":""):(p.metodo==="Pix"?"💳 Pix a confirmar":"💳 Cobrar na maquininha")}
+function pagInfo(r){var o=String(r.obs||""),m=/Pagamento:\s*(Pix|Maquininha|Débito|Crédito)/i.exec(o);return{metodo:m?m[1]:"",pago:/\[PAGO\]/.test(o)}}
+function obsLimpa(r){return String(r.obs||"").replace(/\[PAGO\]/g,"").replace(/Pagamento:\s*(Pix|Maquininha|Débito|Crédito)\.?/ig,"").replace(/^[\s|·.,-]+|[\s|·.,-]+$/g,"")}
+function pagTag(r){var p=pagInfo(r);return p.pago?"✅ Pago"+(p.metodo?" ("+p.metodo+")":""):(p.metodo==="Pix"?"💳 Pix a confirmar · "+brl(totalPedido(r.pratos,r.tipo)):"💳 *COBRAR "+brl(totalPedido(r.pratos,r.tipo))+"* na maquininha ("+(p.metodo==="Débito"||p.metodo==="Crédito"?p.metodo:"débito ou crédito")+")")}
 function rotaTexto(sd,stops,d,links){
   var t="🛵 *Rota "+sd.txt+" · "+fmtData(d)+"* ("+stops.length+" entrega"+(stops.length===1?"":"s")+")\n",pagos=[],cobrar=[];
   stops.forEach(function(r,i){var p=pagInfo(r);(p.pago?pagos:cobrar).push(i+1);
     t+="\n*"+(i+1)+". "+r.nome+"* · "+r.telefone+"\n📍 "+(r.endereco||"")+" — "+(r.bairro||"")+"\n"+((r.pratos||[]).length?"🍜 "+r.pratos.join(", ")+"\n":"")+(obsLimpa(r)?"“"+obsLimpa(r)+"”\n":"")+pagTag(r)+"\n"});
-  t+="\n———\n✅ *Já pago:* "+(pagos.length?"entregas "+pagos.join(", ")+" (só entregar)":"nenhuma")+"\n💳 *Cobrar do cliente na maquininha:* "+(cobrar.length?"entregas "+cobrar.join(", ")+" (inclui taxa de entrega R$ 8,00 cada)":"nenhuma")+"\n";
+  t+="\n———\n✅ *Já pago:* "+(pagos.length?"entregas "+pagos.join(", ")+" (só entregar)":"nenhuma")+"\n💳 *Cobrar do cliente:* "+(cobrar.length?"entregas "+cobrar.join(", ")+" (valores acima já incluem a taxa de entrega R$ 8,00)":"nenhuma")+"\n💰 *Total a cobrar na rota:* "+brl(stops.reduce(function(a,r){return a+(pagInfo(r).pago?0:totalPedido(r.pratos,r.tipo))},0))+"\n";
   t+="\n🗺️ Rota no mapa:\n"+links.join("\n");
   return t;
 }
@@ -1091,7 +1091,7 @@ var ADM={
    '<h4 class="ph4">Pratos do pedido</h4><div id="pit"></div>'+
    '<label class="lb" for="pnew">Adicionar prato</label><select id="pnew">'+dishes+'</select>'+
    '<input id="pvar" maxlength="40" placeholder="Variação (opcional, ex.: Frango)" aria-label="Variação do prato"><button class="mini" type="button" data-a="padd">＋ Adicionar ao pedido</button>'+
-   '<label class="lb" for="pp">Pagamento</label><select id="pp"><option value="Pix"'+(pg.metodo!=="Maquininha"?" selected":"")+'>Pix</option><option value="Maquininha"'+(pg.metodo==="Maquininha"?" selected":"")+'>Maquininha</option></select>'+
+   '<label class="lb" for="pp">Pagamento</label><select id="pp"><option value="Pix"'+(["Maquininha","Débito","Crédito"].indexOf(pg.metodo)<0?" selected":"")+'>Pix</option><option value="Débito"'+(pg.metodo==="Débito"||pg.metodo==="Maquininha"?" selected":"")+'>Débito</option><option value="Crédito"'+(pg.metodo==="Crédito"?" selected":"")+'>Crédito</option></select>'+
    '<label class="ck2"><input type="checkbox" id="ppago"'+(pg.pago?" checked":"")+'> Já pago</label>'+
    '<label class="lb" for="po">Observações</label><textarea id="po" rows="2" maxlength="200">'+esc(obsLimpa(r))+'</textarea>'+
    '<p class="err" id="perr" role="alert"></p><div class="acts"><button class="btn" type="button" data-a="psave">Salvar pedido</button><button class="mini" type="button" data-a="pclose">Cancelar</button></div></div></div>';
@@ -1105,7 +1105,7 @@ var ADM={
  },
  pedSave:function(){
   var a=this,el=a.el,g=function(i){return el.querySelector(i)},er=g("#perr"),r=a.ped.r;er.textContent="";
-  var nome=g("#pn").value.trim(),tel=g("#pt").value.trim(),bairro=g("#pb").value,end=g("#pe").value.trim(),ob=g("#po").value.trim().replace(/\[PAGO\]/g,"").replace(/Pagamento:\s*(Pix|Maquininha)\.?/ig,"").trim(),
+  var nome=g("#pn").value.trim(),tel=g("#pt").value.trim(),bairro=g("#pb").value,end=g("#pe").value.trim(),ob=g("#po").value.trim().replace(/\[PAGO\]/g,"").replace(/Pagamento:\s*(Pix|Maquininha|Débito|Crédito)\.?/ig,"").trim(),
    obs=(ob?ob+" ":"")+"Pagamento: "+g("#pp").value+"."+(g("#ppago").checked?" [PAGO]":"");
   if(nome.length<2){er.textContent="Informe o nome.";return}
   if(tel.replace(/\D/g,"").length<8){er.textContent="Informe um telefone válido.";return}
@@ -1205,10 +1205,10 @@ var ADM={
   var hbar=function(arr,suf){var m=Math.max.apply(null,arr.map(function(x){return x[1]}).concat([1]));
    return arr.length?arr.map(function(x){return '<div class="hb"><span title="'+esc2(x[0])+'">'+esc2(x[0])+'</span><i><u style="width:'+Math.round(x[1]*100/m)+'%"></u></i><em>'+x[1]+'</em></div>'}).join(""):'<p class="nd">Sem dados no período.</p>'};
   var top=function(map,n){return Object.keys(map).map(function(k){return[k,map[k]]}).sort(function(x,y){return y[1]-x[1]}).slice(0,n)};
-  var bairros={},pagto={Pix:0,Maquininha:0,Dinheiro:0},pratos={},stt={};
+  var bairros={},pagto={Pix:0,"Débito":0,"Crédito":0,Maquininha:0,Dinheiro:0},pratos={},stt={};
   rows.forEach(function(r){
    if(r.tipo==="delivery"&&r.bairro)bairros[r.bairro]=(bairros[r.bairro]||0)+1;
-   var m=/Pagamento:\s*(Pix|Maquininha|Dinheiro)/i.exec(r.obs||"");if(m){var k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();pagto[k]=(pagto[k]||0)+1}
+   var m=/Pagamento:\s*(Pix|Maquininha|Débito|Crédito|Dinheiro)/i.exec(r.obs||"");if(m){var k=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();pagto[k]=(pagto[k]||0)+1}
    (r.pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");pratos[nm]=(pratos[nm]||0)+n});
   });
   all.forEach(function(r){var l=STATUS[r.status]||r.status;stt[l]=(stt[l]||0)+1});
