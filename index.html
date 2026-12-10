@@ -501,7 +501,7 @@ function ehPedido(r){return !!r.tipo&&r.tipo!=="presencial"}
 function tlv(id,v){var l=String(v.length);return id+(l.length<2?"0"+l:l)+v}
 function crc16(str){var c=0xFFFF;for(var i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}return("0000"+c.toString(16).toUpperCase()).slice(-4)}
 function brl(n){return "R$ "+n.toFixed(2).replace(".",",")}
-function totalPedido(pratos,tipo){var t=0;(pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");var pr=/\(([^)]*)\)\s*$/.exec(q?q[2]:p);for(var i=0;i<DISHES.length;i++)if(DISHES[i].nome===nm){var pv=DISHES[i].pv;if(pv&&pr&&pv[pr[1]]!=null){t+=n*pv[pr[1]];break}var m=/(\d+(?:[.,]\d+)?)/.exec(DISHES[i].preco||"");if(m)t+=n*parseFloat(m[1].replace(",","."));break}});if(t>0&&tipo==="delivery")t+=8;return Math.round(t*100)/100}
+function totalPedido(pratos,tipo){var t=0;(pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");var pr=/\(([^)]*)\)\s*$/.exec(q?q[2]:p);for(var i=0;i<DISHES.length;i++)if(DISHES[i].nome===nm){var pv=DISHES[i].pv;if(pv&&pr&&pv[pr[1]]!=null){t+=n*pv[pr[1]];break}var m=/(\d+(?:[.,]\d+)?)/.exec(DISHES[i].preco||"");if(m)t+=n*parseFloat(m[1].replace(",","."));break}});if(t>0&&tipo==="delivery")t+=8;if(t>0&&(tipo==="delivery"||tipo==="takeout"))t+=3;return Math.round(t*100)/100}
 function pixPayload(v){var p=tlv("00","01")+tlv("01","11")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",PIX_CHAVE.toLowerCase()))+tlv("52","0000")+tlv("53","986")+(v>0?tlv("54",v.toFixed(2)):"")+tlv("58","BR")+tlv("59","MIRAKURU STREET FOOD")+tlv("60","BELEM")+tlv("62",tlv("05","***"))+"6304";return p+crc16(p)}
 function hojeBelem(){return new Date().toLocaleDateString("en-CA",{timeZone:"America/Belem"})}
 function horaBelem(){return new Intl.DateTimeFormat("en-GB",{timeZone:"America/Belem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date())}
@@ -780,7 +780,7 @@ var CONTA={
      '<p class="rm">📅 '+esc(fmtData(r.data))+(r.horario?" · "+esc(hh(r.horario)):"")+'</p>'+
      ((r.pratos||[]).length?'<p class="rm">🍜 '+r.pratos.map(esc).join("<br>🍜 ")+'</p>':'')+
      (r.tipo==="delivery"?'<p class="rm">📍 '+esc(r.endereco||"")+' — '+esc(r.bairro||"")+'</p>':'')+
-     (t>0?'<p class="rm">💵 '+brl(t)+(r.tipo==="delivery"?" (com taxa de entrega)":"")+(pg.metodo?" · "+esc(pg.metodo):"")+'</p>':'')+'</div>'}).join(""):'<p class="muted">Você ainda não fez pedidos com esta conta.</p>';
+     (t>0?'<p class="rm">💵 '+brl(t)+(r.tipo==="delivery"?" (com taxa de entrega e embalagem)":(r.tipo==="takeout"?" (com embalagem)":""))+(pg.metodo?" · "+esc(pg.metodo):"")+'</p>':'')+'</div>'}).join(""):'<p class="muted">Você ainda não fez pedidos com esta conta.</p>';
   }).catch(function(){var b=q("#cped");if(b)b.innerHTML='<p class="muted">Não foi possível carregar seus pedidos.</p>'});
  },
  act:function(b){
@@ -834,6 +834,7 @@ var RES={
   else h+='<p class="sub">Entrega em Belém · taxa única de R$ 8,00 · pedidos até as 21h</p>'+(delivEncerrado()?'<p class="err" role="alert">⛔ O delivery de hoje já encerrou (pedidos até as 21h). Você ainda pode reservar uma mesa ou pedir Take Out.</p>':'')+'<p class="sub" hidden></p><p class="bairros"><b>Bairros atendidos:</b> '+BAIRROS.map(esc).join(", ")+'.</p>';
   if(m!=="presencial")h+='<p class="muted small" id="rhint"></p>';
   if(m==="delivery")h+='<div class="lb">Horário de saída da entrega</div><div class="slots" id="rdh" role="radiogroup" aria-label="Horário da entrega">'+SAIDAS.map(function(sd){var x=sd.txt,ok=minBelem(new Date().toISOString())<=sd.lim;return '<button type="button" class="slot'+(x===s.dh?" on":"")+'" data-dh="'+x+'"'+(ok?"":" disabled")+' role="radio" aria-checked="'+(x===s.dh)+'">'+x+'</button>'}).join("")+'</div>';
+  if(m!=="presencial")h+='<p class="emb" style="margin:10px 0;padding:10px 12px;border:1px solid #ffa62b;border-radius:10px;color:#ffa62b;font-weight:600">📦 Embalagem: + R$ 3,00'+(m==="delivery"?' · Taxa de entrega: R$ 8,00':'')+'</p>';
   h+='<label class="lb" for="rn">Nome</label><input id="rn" maxlength="80" autocomplete="name" value="'+esc(s.v.nome)+'">'+
    '<label class="lb" for="rt">Telefone com WhatsApp</label><input id="rt" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(91) 90000-0000" value="'+esc(s.v.tel)+'">';
   if(m!=="delivery")h+='<div class="lb">Quantas pessoas</div><div class="step"><button type="button" id="rm" aria-label="Menos uma pessoa">−</button><b id="rp">2</b><button type="button" id="rl" aria-label="Mais uma pessoa">+</button></div>';
@@ -872,7 +873,7 @@ var RES={
    var box=q("#rup"),g=q("#rupg"),bx=q("#rub"),bg=q("#rubg"),tt=q("#rtot"),ps=pratosSel();
    var algum=ps.length>0;box.hidden=!algum;bx.hidden=!algum;
    if(algum){g.innerHTML=upCards("Entradinhas");bg.innerHTML=upCards("Bebidas")}
-   var tv=totalPedido(ps,m==="delivery"?"delivery":m);tt.hidden=!(tv>0);if(tv>0)tt.innerHTML='Total: <b>'+brl(tv)+'</b> '+(m==="delivery"?'<small>(com taxa de entrega R$ 8,00)</small>':'');
+   var tv=totalPedido(ps,m==="delivery"?"delivery":m);tt.hidden=!(tv>0);if(tv>0)tt.innerHTML='Total: <b>'+brl(tv)+'</b> '+(m==="delivery"?'<small>(taxa de entrega R$ 8,00 + embalagem R$ 3,00)</small>':(m==="takeout"?'<small>(inclui embalagem R$ 3,00)</small>':''));
   }
   function upClick(e){var b=e.target.closest("[data-up]");if(!b)return;var i=b.getAttribute("data-i"),c=q('#rpr input[data-i="'+i+'"]'),sq=q('select[data-q="'+i+'"]');if(!c||!sq)return;
    var n=c.checked?parseInt(sq.value,10):0;n=b.getAttribute("data-up")==="+"?Math.min(9,n+1):n-1;
@@ -967,7 +968,7 @@ function rotaTexto(sd,stops,d,links){
   var t="🛵 *Rota "+sd.txt+" · "+fmtData(d)+"* ("+stops.length+" entrega"+(stops.length===1?"":"s")+")\n",pagos=[],cobrar=[];
   stops.forEach(function(r,i){var p=pagInfo(r);(p.pago?pagos:cobrar).push(i+1);
     t+="\n*"+(i+1)+". "+r.nome+"* · "+r.telefone+"\n📍 "+(r.endereco||"")+" — "+(r.bairro||"")+"\n"+((r.pratos||[]).length?"🍜 "+r.pratos.join(", ")+"\n":"")+(obsLimpa(r)?"“"+obsLimpa(r)+"”\n":"")+pagTag(r)+"\n"});
-  t+="\n———\n✅ *Já pago:* "+(pagos.length?"entregas "+pagos.join(", ")+" (só entregar)":"nenhuma")+"\n💳 *Cobrar do cliente:* "+(cobrar.length?"entregas "+cobrar.join(", ")+" (valores acima já incluem a taxa de entrega R$ 8,00)":"nenhuma")+"\n💰 *Total a cobrar na rota:* "+brl(stops.reduce(function(a,r){return a+(pagInfo(r).pago?0:totalPedido(r.pratos,r.tipo))},0))+"\n";
+  t+="\n———\n✅ *Já pago:* "+(pagos.length?"entregas "+pagos.join(", ")+" (só entregar)":"nenhuma")+"\n💳 *Cobrar do cliente:* "+(cobrar.length?"entregas "+cobrar.join(", ")+" (valores acima já incluem taxa de entrega R$ 8,00 + embalagem R$ 3,00)":"nenhuma")+"\n💰 *Total a cobrar na rota:* "+brl(stops.reduce(function(a,r){return a+(pagInfo(r).pago?0:totalPedido(r.pratos,r.tipo))},0))+"\n";
   t+="\n🗺️ Rota no mapa:\n"+links.join("\n");
   return t;
 }
@@ -1075,7 +1076,7 @@ var ADM={
      '<p class="rm"><span class="pgt '+(pagInfo(r).pago?"ok":"cob")+'">'+pagTag(r)+'</span></p>'+
      '<p class="rm"><a class="zap" href="'+waHref(r)+'" target="_blank" rel="noopener">💬 '+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
      ((r.pratos||[]).length?'<p class="rm">🍜 '+r.pratos.map(esc).join("<br>🍜 ")+'</p>':'')+(obsLimpa(r)?'<p class="rm">“'+esc(obsLimpa(r))+'”</p>':'')+
-     (totalPedido(r.pratos,"delivery")>0?'<p class="rm">💵 Total: <b>'+brl(totalPedido(r.pratos,"delivery"))+'</b> (com taxa de entrega)</p>':'')+
+     (totalPedido(r.pratos,"delivery")>0?'<p class="rm">💵 Total: <b>'+brl(totalPedido(r.pratos,"delivery"))+'</b> (com taxa de entrega e embalagem)</p>':'')+
      '<div class="acts"><button class="mini" type="button" data-a="pedit" data-id="'+r.id+'">✏️ Editar pedido</button><button class="mini" type="button" data-a="pago" data-id="'+r.id+'">'+(pagInfo(r).pago?"Desmarcar pago":"💰 Marcar pago")+'</button><button class="mini" type="button" data-a="up" data-s="'+sel+'" data-id="'+r.id+'"'+(i===0||a.fp?" disabled":"")+' aria-label="Subir">↑</button><button class="mini" type="button" data-a="dn" data-s="'+sel+'" data-id="'+r.id+'"'+(i===g.length-1||a.fp?" disabled":"")+' aria-label="Descer">↓</button>'+
      (r.status==="confirmada"?'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="concluido">✔ Entregue</button>':'<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="confirmada">Reativar</button>')+
      '<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="cancelada">Cancelar</button></div></div>';
@@ -1122,7 +1123,7 @@ var ADM={
  pedIt:function(){
   var a=this,it=a.ped.it,box=a.el.querySelector("#pit");if(!box)return;
   box.innerHTML=(it.length?it.map(function(x,i){return '<div class="pr"><span>'+esc(x.t)+'</span><span class="qt"><button class="mini" type="button" data-a="pq" data-i="'+i+'" data-d="-1" aria-label="Menos">−</button><b>'+x.n+'</b><button class="mini" type="button" data-a="pq" data-i="'+i+'" data-d="1" aria-label="Mais">＋</button><button class="mini" type="button" data-a="prm" data-i="'+i+'" aria-label="Remover">✕</button></span></div>'}).join(""):'<p class="muted small">Nenhum prato. Adicione abaixo.</p>')+
-   '<p class="ptot">Total: <b>'+brl(totalPedido(a.pedStr(),"delivery"))+'</b> <small>(com taxa de entrega R$ 8,00)</small></p>';
+   '<p class="ptot">Total: <b>'+brl(totalPedido(a.pedStr(),"delivery"))+'</b> <small>(taxa de entrega R$ 8,00 + embalagem R$ 3,00)</small></p>';
  },
  pedSave:function(){
   var a=this,el=a.el,g=function(i){return el.querySelector(i)},er=g("#perr"),r=a.ped.r;er.textContent="";
