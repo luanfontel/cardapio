@@ -1008,7 +1008,7 @@ var ADM={
  },
  panel:function(){
   var a=this,el=a.el;a.d=a.d||hojeBelem();a.q="";a.open=null;a.del=null;
-  el.innerHTML='<section class="card"><div class="info rv adm"><div class="ahead"><h2>Reservas</h2><span><button class="mini" data-a="snd" id="asnd" type="button" aria-label="Aviso sonoro">🔔</button> <button class="mini" data-a="out" type="button">Sair</button></span></div>'+
+  el.innerHTML='<section class="card"><div class="info rv adm"><div class="ahead"><h2>Reservas</h2><span><button class="mini" data-a="mais" type="button" id="amais" aria-label="Outras telas">⋯ Telas</button> <button class="mini" data-a="snd" id="asnd" type="button" aria-label="Aviso sonoro">🔔</button> <button class="mini" data-a="out" type="button">Sair</button></span></div>'+
    '<div class="vseg" id="avs"></div><div class="dbar"><button class="mini" data-a="prev" type="button" aria-label="Dia anterior">‹</button><input id="ad" type="date" value="'+a.d+'" aria-label="Data"><button class="mini" data-a="next" type="button" aria-label="Próximo dia">›</button><button class="mini" data-a="today" type="button">Hoje</button></div>'+
    '<input id="aq" type="search" placeholder="Buscar nome, telefone ou código" aria-label="Buscar reserva">'+
    '<div id="asum"></div><div id="alist"></div><button class="btn" data-a="new" type="button">＋ Nova reserva</button><div id="amod"></div></div></section>';
@@ -1169,7 +1169,7 @@ var ADM={
   var a=this,el=a.el,sum=el.querySelector("#asum"),lst=el.querySelector("#alist");if(!sum||!lst)return;
   lst.className=a.view==="del"?"dvw":"rvw";
   var vs=el.querySelector("#avs");if(vs)vs.innerHTML='<button type="button" data-a="view" data-v="pnl" class="'+(a.view==="pnl"?"on":"")+'">🖥️ Painel</button><button type="button" data-a="view" data-v="res" class="'+(a.view==="res"?"on":"")+'">Reservas</button><button type="button" data-a="view" data-v="del" class="'+(a.view==="del"?"on":"")+'">🛵 Delivery</button><button type="button" data-a="view" data-v="dash" class="'+(a.view==="dash"?"on":"")+'">📊 Dashboard</button><button type="button" data-a="view" data-v="cli" class="'+(a.view==="cli"?"on":"")+'">👥 Clientes</button>';
-  var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq"),db=el.querySelector(".dbar"),hv=a.view!=="res"&&a.view!=="pnl";document.body.classList.toggle("ispnl",a.view==="pnl");if(nb)nb.style.display=hv?"none":"";if(sq)sq.style.display=hv?"none":"";if(db)db.style.display=a.view==="dash"?"none":"";
+  var nb=el.querySelector('[data-a="new"]'),sq=el.querySelector("#aq"),db=el.querySelector(".dbar"),hv=a.view!=="res"&&a.view!=="pnl";document.body.classList.toggle("ispnl",a.view==="pnl");if(vs)vs.style.display=(a.view==="pnl"&&!a.showTabs)?"none":"";if(nb)nb.style.display=hv?"none":"";if(sq)sq.style.display=hv?"none":"";if(db)db.style.display=a.view==="dash"?"none":"";
   if(a.view==="dash"){sum.innerHTML="";a.drawDash(lst);return}
   if(a.view==="cli"){sum.innerHTML="";a.drawCli(lst);return}
   if(a.fail){sum.innerHTML='<p class="err">Não foi possível carregar as reservas. Verifique a conexão.</p>';return}
@@ -1225,7 +1225,7 @@ var ADM={
        return '<button type="button" class="hc'+(fk===s.k?" on":"")+(pas?" past":"")+'" data-a="pf" data-b="'+id+'" data-f="'+esc(s.k)+'" title="'+(pas?"Horário já passou":"")+'">'+esc(s.t)+'<small>'+c+'</small></button>'}).join("");
     return '<section class="pb '+d.cls+(open?" open":"")+'"><div class="pbh"><button type="button" class="pbt" data-a="pb" data-b="'+id+'" aria-expanded="'+open+'"><i class="chev">▸</i><h3>'+d.tit+'</h3><span class="pbn">'+n+'</span><span class="pbl">'+(id==="pres"?(n===1?"reserva · ":"reservas · ")+pessoas+" pessoas":(n===1?"pedido":"pedidos"))+(nv&&id!=="pres"?' · <b class="nov">'+nv+(nv===1?" novo":" novos")+'</b>':'')+'</span></button><div class="hcs">'+chips+'</div></div>'+
      (open?'<div class="pbg">'+(lst2.length?lst2.map(function(r){return a.card(r,d.hora?"h":false)}).join(""):'<p class="muted">'+(fk?"Nada neste horário.":d.vazio)+'</p>')+'</div>':'')+'</section>'};
-  sum.innerHTML='<div class="sumrow"><span><b>'+ativos(pres).length+'</b>reservas · '+pessoas+' pessoas</span><span><b>'+ativos(tk).length+'</b>take out</span><span><b>'+ativos(dl).length+'</b>delivery</span><span><b>'+(novos(tk)+novos(dl))+'</b>pedidos novos</span></div>';
+  sum.innerHTML="";
   lst.innerHTML=band("pres")+band("del")+band("tk");
  },
  drawCli:function(lst){
@@ -1285,6 +1285,7 @@ var ADM={
  },
  act:function(b){
   var a=this,el=a.el,k=b.getAttribute("data-a"),id=b.getAttribute("data-id"),find=function(){return a.rows.filter(function(r){return r.id===id})[0]};
+  if(k==="mais"){a.showTabs=!a.showTabs;a.draw();return}
   if(k==="snd"){audioUnlock();beepPedido()}
   else if(k==="out"){api.logout().then(function(){a.stop();a.login()})}
   else if(k==="prev"||k==="next"||k==="today"){a.d=k==="today"?hojeBelem():addDias(a.d,k==="prev"?-1:1);a.q="";el.querySelector("#aq").value="";el.querySelector("#ad").value=a.d;a.open=null;a.load()}
