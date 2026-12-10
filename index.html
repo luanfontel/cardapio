@@ -837,7 +837,7 @@ var RES={
   h+='<label class="lb" for="rn">Nome</label><input id="rn" maxlength="80" autocomplete="name" value="'+esc(s.v.nome)+'">'+
    '<label class="lb" for="rt">Telefone com WhatsApp</label><input id="rt" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(91) 90000-0000" value="'+esc(s.v.tel)+'">';
   if(m!=="delivery")h+='<div class="lb">Quantas pessoas</div><div class="step"><button type="button" id="rm" aria-label="Menos uma pessoa">−</button><b id="rp">2</b><button type="button" id="rl" aria-label="Mais uma pessoa">+</button></div>';
-  h+='<div class="lb">Quais pratos'+(m==="presencial"?' <small>(opcional)</small>':'')+'</div><div id="rpr">'+pr+'</div>';
+  h+='<div class="lb">Quais pratos'+(m==="presencial"?' <small>(obrigatório)</small>':'')+'</div><div id="rpr">'+pr+'</div>';
   if(m==="delivery")h+='<label class="lb" for="rb">Bairro</label><select id="rb"><option value="">Escolha o bairro…</option>'+BAIRROS.map(function(b){return '<option>'+esc(b)+'</option>'}).join("")+'</select>'+
    '<label class="lb" for="re2">Endereço</label><input id="re2" maxlength="200" autocomplete="street-address" placeholder="Rua, número, complemento">'+
    '<label class="terms"><input type="checkbox" id="rac"><span>'+esc(TERMOS)+'</span></label>';
@@ -894,7 +894,7 @@ var RES={
    if(tl.replace(/\D/g,"").length<8){er.textContent="Informe um telefone com WhatsApp válido.";q("#rt").focus();return}
    var pratos=[];
    el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
-   if(m!=="presencial"&&!pratos.length){er.textContent="Escolha pelo menos um prato.";return}
+   if(!pratos.length){er.textContent=m==="presencial"?"Para reservar, escolha o prato que você vai comer.":"Escolha pelo menos um prato.";return}
    if(!s.guest){var me=this,go=function(){s.guest=true;me.onclick()};api.cSession().then(function(pr){if(pr&&!pr.incompleto)go();else RES.gate(el,go)}).catch(function(){RES.gate(el,go)});return}
    var obs=((m==="delivery"?"Entrega: saída das "+s.dh+" | ":"")+"Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
    if(m==="presencial"){info={tipo:m,data:s.d,horario:s.h,nome:nome,telefone:tl,pessoas:s.n,pratos:pratos,obs:obs};req=api.create(info)}
