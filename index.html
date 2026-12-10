@@ -510,7 +510,8 @@ function fmtData(iso){return new Date(iso+"T12:00:00Z").toLocaleDateString("pt-B
 function hh(h){return h?String(h).slice(0,5).replace(":","h"):""}
 function livre(d,h){var t=hojeBelem();return d>=t&&d<=addDias(t,60)&&(d>t||h>horaBelem())}
 function telHref(t){return "tel:"+String(t).replace(/[^\d+]/g,"")}
-function waHref(r){var d=String(r.telefone).replace(/\D/g,"");if(d.length<=11)d="55"+d.replace(/^0+/,"");var t="Olá, "+(r.nome||"")+"! Aqui é do Mirakuru Street Food sobre "+(ehPedido(r)?"o seu pedido":"a sua reserva")+" "+(r.codigo||"")+".";return "https://wa.me/"+d+"?text="+encodeURIComponent(t)}
+function ewa(t){return encodeURIComponent(String(t).replace(/\uFE0F/g,""))}
+function waHref(r){var d=String(r.telefone).replace(/\D/g,"");if(d.length<=11)d="55"+d.replace(/^0+/,"");var t="Olá, "+(r.nome||"")+"! Aqui é do Mirakuru Street Food sobre "+(ehPedido(r)?"o seu pedido":"a sua reserva")+" "+(r.codigo||"")+".";return "https://api.whatsapp.com/send?phone="+d+"&text="+ewa(t)}
 function slotInfo(r){
   if(r.reservadas==null)return r.disponivel?"":"<small>Indisponível</small>";
   var n=r.reservadas,c=r.capacidade||CAP;
@@ -663,7 +664,7 @@ function copiar(txt,btn){
  function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(ta)}
  try{navigator.clipboard.writeText(txt).then(ok,fallback)}catch(e){fallback()}
 }
-function compHtml(valor,r){var t="Olá! Segue o comprovante do Pix do meu pedido "+((r&&r.codigo)||"")+" no Mirakuru"+((r&&r.nome)?" ("+r.nome+")":"")+(valor>0?", no valor de "+brl(valor):"")+". 🧾";var u="https://wa.me/5591985151515?text="+encodeURIComponent(t);
+function compHtml(valor,r){var t="Olá! Segue o comprovante do Pix do meu pedido "+((r&&r.codigo)||"")+" no Mirakuru"+((r&&r.nome)?" ("+r.nome+")":"")+(valor>0?", no valor de "+brl(valor):"")+". 🧾";var u="https://api.whatsapp.com/send?phone=5591985151515&text="+ewa(t);
  return '<div class="comp" role="alert"><b class="cb">⚠️ ENVIE O COMPROVANTE</b><p>Depois de pagar o Pix, <b>envie o comprovante para o WhatsApp do Mirakuru</b> para confirmar o seu pagamento. Seu pedido só é confirmado depois que recebermos o comprovante.</p><a class="btn wa" href="'+u+'" target="_blank" rel="noopener">'+WAICON+' Enviar comprovante no WhatsApp</a></div>'}
 function pagHtml(soPix,valor,r){
  return '<div class="pay"><h3>Pix</h3>'+(valor>0?'<div class="vpag"><span>Valor a pagar</span><b>'+brl(valor)+'</b></div>':'')+'<p class="muted">Chave Pix (aleatória):</p><div class="key">'+esc(PIX_CHAVE)+'</div>'+
@@ -1080,7 +1081,7 @@ var ADM={
      '<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="cancelada">Cancelar</button></div></div>';
   }).join("")+'</div>';
   h+='<div class="acts rotacts">'+links.map(function(u,i){return '<a class="btn" href="'+u+'" target="_blank" rel="noopener">🗺️ Abrir rota no mapa'+(links.length>1?" ("+(i+1)+"/"+links.length+")":"")+'</a>'}).join("")+
-    '<a class="btn alt" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">📲 Enviar rota ao motoboy (WhatsApp)</a>'+
+    '<a class="btn alt" href="https://api.whatsapp.com/send?text='+ewa(txt)+'" target="_blank" rel="noopener">📲 Enviar rota ao motoboy (WhatsApp)</a>'+
     '<button class="btn" type="button" data-a="desp" data-s="'+sel+'">🚀 Despachar saída das '+sd.txt+'</button><button class="btn alt" type="button" data-a="otim" data-s="'+sel+'">✨ Sugerir melhor ordem</button><button class="btn alt" type="button" data-a="print">🖨️ Imprimir folha da saída</button></div>'+
     (function(){var dd=despGet()[a.d+"|"+sel];if(!dd)return '<p class="muted small">Esta saída ainda não foi despachada.</p>';var novos=g.filter(function(r){return dd.ids.indexOf(r.id)<0}).length;return '<p class="desp" role="status">🚀 Saída despachada às '+esc(hhmm(dd.t))+' com '+dd.ids.length+' pedido(s).'+(novos?' <b>⚠️ '+novos+' pedido(s) novo(s) depois do envio — despache de novo.</b>':'')+' <button class="mini" type="button" data-a="undesp" data-s="'+sel+'">Desfazer</button></p>'})()+
     (a.msg[sel]?'<p class="muted small" role="status">'+esc(a.msg[sel])+'</p>':'');
@@ -1305,14 +1306,14 @@ var ADM={
     if(!st.length){a.msg[sid]="Não há entregas nesta saída.";a.draw();return}
     var sdx=SAIDAS.filter(function(x){return x.id===sid})[0],tx=rotaTexto(sdx,st,a.d,mapsLinks(st)),dm=despGet();
     dm[a.d+"|"+sid]={t:new Date().toISOString(),ids:st.map(function(r){return r.id})};despSet(dm);
-    window.open("https://wa.me/?text="+encodeURIComponent(tx),"_blank","noopener");a.draw()}
+    window.open("https://api.whatsapp.com/send?text="+ewa(tx),"_blank","noopener");a.draw()}
   else if(k==="undesp"){var dm2=despGet();delete dm2[a.d+"|"+b.getAttribute("data-s")];despSet(dm2);a.draw()}
   else if(k==="sel"){if(b.checked)a.sel[id]=1;else delete a.sel[id];a.delsel=false;a.refreshSel()}
   else if(k==="selall"){var sid3=a.sai,g3=a.ordenadas(a.rows.filter(function(r){return r.tipo==="delivery"&&r.status!=="cancelada"&&saidaDe(r)===sid3}),sid3);
     g3.filter(function(r){return !a.fp||(r.pratos||[]).some(function(p){return nomePrato(p)===a.fp})}).forEach(function(r){a.sel[r.id]=1});a.delsel=false;a.draw()}
   else if(k==="selnone"){a.sel={};a.delsel=false;a.draw()}
   else if(k==="sendsel"){var st4=a.selIds();if(!st4.length)return;var sd4=SAIDAS.filter(function(x){return x.id===a.sai})[0];
-    window.open("https://wa.me/?text="+encodeURIComponent(rotaTexto(sd4,st4,a.d,mapsLinks(st4))),"_blank","noopener")}
+    window.open("https://api.whatsapp.com/send?text="+ewa(rotaTexto(sd4,st4,a.d,mapsLinks(st4))),"_blank","noopener")}
   else if(k==="delsel"){if(a.selIds().length){a.delsel=true;a.refreshSel()}}
   else if(k==="delselno"){a.delsel=false;a.refreshSel()}
   else if(k==="delselyes"){var ids5=a.selIds().map(function(r){return r.id});a.delsel=false;a.sel={};
@@ -1376,7 +1377,7 @@ var ADM={
   document.querySelector(".share").addEventListener("click",function(e){
     var b=e.target.closest("[data-sh]");if(!b)return;var k=b.getAttribute("data-sh");
     if(k==="copy")copia(function(ok){aviso(ok?"Link copiado!":"Não consegui copiar. Link: "+URLM)});
-    else if(k==="wa")window.open("https://wa.me/?text="+encodeURIComponent(TXT+URLM),"_blank","noopener");
+    else if(k==="wa")window.open("https://api.whatsapp.com/send?text="+ewa(TXT+URLM),"_blank","noopener");
     else if(k==="ig")copia(function(ok){aviso(ok?"Link copiado! Cole na conversa do Instagram.":"Abra o Instagram e cole o link: "+URLM);window.open("https://www.instagram.com/direct/inbox/","_blank","noopener")});
     else if(k==="air"){
       if(navigator.share)navigator.share({title:"Mirakuru Street Food",text:TXT,url:URLM}).catch(function(){});
