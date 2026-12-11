@@ -85,7 +85,7 @@ footer strong{font:400 18px Anton,"Arial Narrow",Impact,sans-serif;letter-spacin
 .fbf{margin-top:10px;display:grid;gap:8px}.fbf[hidden]{display:none}.fbf select,.fbf textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit}
 .abwrap{text-align:center;margin:8px 0 2px}
 .abhoje{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#eaffef;background:rgba(29,185,84,.16);border:1px solid #2bff7a;box-shadow:0 0 10px rgba(43,255,122,.55),0 0 26px rgba(43,255,122,.3),inset 0 0 10px rgba(43,255,122,.18);text-shadow:0 0 8px rgba(43,255,122,.9);animation:abglow 1.8s ease-in-out infinite}
-.abhoje[hidden]{display:none}
+.abhoje.fechado{color:#ddd;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);box-shadow:none;text-shadow:none;animation:none}.abhoje.fechado i{background:#999;box-shadow:none;animation:none}
 .abhoje i{width:9px;height:9px;border-radius:50%;background:#2bff7a;box-shadow:0 0 8px 2px #2bff7a;animation:abpulse 1.2s ease-in-out infinite}
 @keyframes abglow{0%,100%{box-shadow:0 0 8px rgba(43,255,122,.45),0 0 18px rgba(43,255,122,.22),inset 0 0 8px rgba(43,255,122,.14)}50%{box-shadow:0 0 16px rgba(43,255,122,.9),0 0 38px rgba(43,255,122,.5),inset 0 0 14px rgba(43,255,122,.28)}}
 @keyframes abpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
@@ -395,8 +395,7 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
   <span class="kanji" aria-hidden="true">屋台</span>
   <h1><img src="img-1582b35f81.png" alt="Mirakuru Street Food"></h1>
 </header>
-<p class="hrs2" aria-label="Dias de funcionamento"><b>Terça a sábado</b> &nbsp;·&nbsp; fechado às segundas</p>
-<p class="abwrap"><span id="abhoje" class="abhoje" hidden role="status"><i aria-hidden="true"></i>Aberto hoje - terça a sábado</span></p>
+<p class="abwrap" aria-label="Dias de funcionamento"><span id="abhoje" class="abhoje" role="status"><i aria-hidden="true"></i><span id="abtxt">Aberto hoje - terça a sábado</span></span></p>
 <nav id="tabs"></nav>
 <main id="list"></main>
 <footer>
@@ -1482,7 +1481,7 @@ document.getElementById("ec").onclick=function(e){e.preventDefault();render(TAB_
 
 document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(g){render(g.getAttribute("data-go"));window.scrollTo(0,0)}});
 var goConta=false;try{goConta=sessionStorage.getItem("mk_conta")==="1";sessionStorage.removeItem("mk_conta")}catch(e){}
-(function(){function ab(){var el=document.getElementById("abhoje");if(!el)return;var w=new Date().toLocaleDateString("en-US",{timeZone:"America/Belem",weekday:"short"});el.hidden=(w==="Mon")}ab();setInterval(ab,60000)})();
+(function(){function ab(){var el=document.getElementById("abhoje");if(!el)return;var w=new Date().toLocaleDateString("en-US",{timeZone:"America/Belem",weekday:"short"});var c=(w==="Mon");el.classList.toggle("fechado",c);document.getElementById("abtxt").textContent=c?"Fechado hoje - abrimos terça a sábado":"Aberto hoje - terça a sábado"}ab();setInterval(ab,60000)})();
 (function(){
  var bar=null,last="";
  function ult(){try{return JSON.parse(localStorage.getItem("mk_ult")||"null")}catch(e){return null}}
