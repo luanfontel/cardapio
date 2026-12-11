@@ -520,6 +520,12 @@ function hh(h){return h?String(h).slice(0,5).replace(":","h"):""}
 function livre(d,h){var t=hojeBelem();return d>=t&&d<=addDias(t,60)&&(d>t||h>horaBelem())}
 function telHref(t){return "tel:"+String(t).replace(/[^\d+]/g,"")}
 function ewa(t){return encodeURIComponent(String(t).replace(/\uFE0F/g,""))}
+function avisoSaiu(r){var p=pagInfo(r),tot=brl(totalPedido(r.pratos,r.tipo)),t="Olá, "+(r.nome||"")+"! 🛵 Seu pedido "+(r.codigo||"")+" do Mirakuru Street Food acabou de sair para entrega e já está a caminho!";
+ if(p.pago)t+=" O pagamento já está confirmado ✅.";else if(p.metodo==="Pix")t+=" Total: "+tot+" (Pix).";else t+=" Total a pagar na entrega: "+tot+" no cartão"+(p.metodo==="Débito"||p.metodo==="Crédito"?" ("+p.metodo+")":"")+".";
+ return t+" Bom apetite! 🍜"}
+function foneBR(r){var d=String(r.telefone).replace(/\D/g,"");if(d.length<=11)d="55"+d.replace(/^0+/,"");return d}
+function avisadoGet(){try{return JSON.parse(localStorage.getItem("mk_avisado")||"{}")}catch(e){return {}}}
+function avisadoSet(id){var o=avisadoGet();o[id]=Date.now();try{localStorage.setItem("mk_avisado",JSON.stringify(o))}catch(e){}}
 function waHref(r){var d=String(r.telefone).replace(/\D/g,"");if(d.length<=11)d="55"+d.replace(/^0+/,"");var t="Olá, "+(r.nome||"")+"! Aqui é do Mirakuru Street Food sobre "+(ehPedido(r)?"o seu pedido":"a sua reserva")+" "+(r.codigo||"")+".";return "https://api.whatsapp.com/send?phone="+d+"&text="+ewa(t)}
 function slotInfo(r){
   if(r.reservadas==null)return r.disponivel?"":"<small>Indisponível</small>";
@@ -1053,6 +1059,7 @@ var ADM={
    b=function(v,t){return '<button class="mini" type="button" data-a="st" data-id="'+r.id+'" data-v="'+v+'">'+t+'</button>'},ac="";
   if(st==="confirmada")ac=ped?b("concluido","Concluir")+b("cancelada","Cancelar"):b("compareceu","Compareceu")+b("nao_compareceu","Não veio")+b("cancelada","Cancelar");
   else ac=b("confirmada","Reativar");
+  if(ped&&r.tipo==="delivery"&&st!=="cancelada"){var av=avisadoGet()[r.id];ac+='<button class="mini" type="button" data-a="saiu" data-id="'+r.id+'" title="Abre o WhatsApp do cliente com o aviso pronto">'+(av?'✔ Avisado · reenviar':'🛵 Saiu pra entrega')+'</button><button class="mini" type="button" data-a="saiusms" data-id="'+r.id+'" title="Abre o app de SMS (celular)">SMS</button>'}
   if(!ped)ac+='<button class="mini" type="button" data-a="edit" data-id="'+r.id+'">Editar</button>';
   ac+=(a.del===r.id)?'<button class="mini danger" type="button" data-a="delyes" data-id="'+r.id+'">Confirmar exclusão</button><button class="mini" type="button" data-a="delno">Voltar</button>':'<button class="mini" type="button" data-a="del" data-id="'+r.id+'">Excluir</button>';
   var rotulo=(ped&&st==="confirmada")?"Novo":(STATUS[st]||st),
@@ -1358,6 +1365,8 @@ var ADM={
   else if(k==="del"){a.del=id;a.draw()}
   else if(k==="delno"){a.del=null;a.draw()}
   else if(k==="delyes"){a.del=null;api.del(id).then(function(){a.load()}).catch(function(){a.fail=true;a.draw()})}
+  else if(k==="saiu"){var r=find();if(r){avisadoSet(r.id);window.open("https://api.whatsapp.com/send?phone="+foneBR(r)+"&text="+ewa(avisoSaiu(r)),"_blank","noopener");a.draw()}}
+  else if(k==="saiusms"){var r=find();if(r){avisadoSet(r.id);location.href="sms:+"+foneBR(r)+"?&body="+encodeURIComponent(avisoSaiu(r).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,""));a.draw()}}
   else if(k==="edit"){a.form(find())}
   else if(k==="new"){a.form(null)}
   else if(k==="close"){a.closeForm()}
