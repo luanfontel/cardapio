@@ -83,6 +83,13 @@ footer strong{font:400 18px Anton,"Arial Narrow",Impact,sans-serif;letter-spacin
 .btn:disabled{opacity:.6}
 .acbar{position:fixed;left:10px;right:10px;bottom:10px;z-index:60;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;font-weight:600;font-size:15px;background:#1c1c1c;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 24px rgba(0,0,0,.45)}.acbar.saiu{background:#1db954;color:#06210f;border-color:#1db954}.acbar button{background:transparent;border:0;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px}
 .fbf{margin-top:10px;display:grid;gap:8px}.fbf[hidden]{display:none}.fbf select,.fbf textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit}
+.abwrap{text-align:center;margin:8px 0 2px}
+.abhoje{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#eaffef;background:rgba(29,185,84,.16);border:1px solid #2bff7a;box-shadow:0 0 10px rgba(43,255,122,.55),0 0 26px rgba(43,255,122,.3),inset 0 0 10px rgba(43,255,122,.18);text-shadow:0 0 8px rgba(43,255,122,.9);animation:abglow 1.8s ease-in-out infinite}
+.abhoje[hidden]{display:none}
+.abhoje i{width:9px;height:9px;border-radius:50%;background:#2bff7a;box-shadow:0 0 8px 2px #2bff7a;animation:abpulse 1.2s ease-in-out infinite}
+@keyframes abglow{0%,100%{box-shadow:0 0 8px rgba(43,255,122,.45),0 0 18px rgba(43,255,122,.22),inset 0 0 8px rgba(43,255,122,.14)}50%{box-shadow:0 0 16px rgba(43,255,122,.9),0 0 38px rgba(43,255,122,.5),inset 0 0 14px rgba(43,255,122,.28)}}
+@keyframes abpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.75)}}
+@media (prefers-reduced-motion:reduce){.abhoje,.abhoje i{animation:none}}
 .demo{background:rgba(255,184,38,.14);border:1px dashed var(--gold);color:var(--gold);padding:8px 10px;border-radius:6px;font-size:13px;margin:0 0 12px}
 .muted{color:var(--muted)}.pad{padding:20px}
 .ok{text-align:center}.check{width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--ink);font:400 30px/56px Anton,sans-serif;margin:0 auto 10px}
@@ -389,6 +396,7 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
   <h1><img src="img-1582b35f81.png" alt="Mirakuru Street Food"></h1>
 </header>
 <p class="hrs2" aria-label="Dias de funcionamento"><b>Terça a sábado</b> &nbsp;·&nbsp; fechado às segundas</p>
+<p class="abwrap"><span id="abhoje" class="abhoje" hidden role="status"><i aria-hidden="true"></i>Aberto hoje · 19h às 22h</span></p>
 <nav id="tabs"></nav>
 <main id="list"></main>
 <footer>
@@ -1474,6 +1482,7 @@ document.getElementById("ec").onclick=function(e){e.preventDefault();render(TAB_
 
 document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(g){render(g.getAttribute("data-go"));window.scrollTo(0,0)}});
 var goConta=false;try{goConta=sessionStorage.getItem("mk_conta")==="1";sessionStorage.removeItem("mk_conta")}catch(e){}
+(function(){function ab(){var el=document.getElementById("abhoje");if(!el)return;var w=new Date().toLocaleDateString("en-US",{timeZone:"America/Belem",weekday:"short"});el.hidden=(w==="Mon")}ab();setInterval(ab,60000)})();
 (function(){
  var bar=null,last="";
  function ult(){try{return JSON.parse(localStorage.getItem("mk_ult")||"null")}catch(e){return null}}
