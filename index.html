@@ -1006,7 +1006,7 @@ var ADM={
  stop:function(){if(this.tm){clearInterval(this.tm);this.tm=null}if(this.nt){clearInterval(this.nt);this.nt=null}if(this.el){this.el.onclick=null}this.modal=false},
  show:function(el){
   var a=this;a.stop();a.el=el;el.innerHTML='<p class="muted pad">Carregando…</p>';
-  api.session().then(function(ok){if(ok)a.panel();else a.login()},function(){a.login()});
+  api.session().then(function(ok){if(ok)return api.logout().catch(function(){});},function(){}).then(function(){a.login()},function(){a.login()});
  },
  login:function(){
   var a=this,el=a.el;
