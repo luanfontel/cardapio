@@ -519,7 +519,7 @@ function ehPedido(r){return !!r.tipo&&r.tipo!=="presencial"}
 function tlv(id,v){var l=String(v.length);return id+(l.length<2?"0"+l:l)+v}
 function crc16(str){var c=0xFFFF;for(var i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}return("0000"+c.toString(16).toUpperCase()).slice(-4)}
 function brl(n){return "R$ "+n.toFixed(2).replace(".",",")}
-function totalPedido(pratos,tipo){var t=0;(pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");var pr=/\(([^)]*)\)\s*$/.exec(q?q[2]:p);for(var i=0;i<DISHES.length;i++)if(DISHES[i].nome===nm){var pv=DISHES[i].pv;if(pv&&pr&&pv[pr[1]]!=null){t+=n*pv[pr[1]];break}var m=/(\d+(?:[.,]\d+)?)/.exec(DISHES[i].preco||"");if(m)t+=n*parseFloat(m[1].replace(",","."));break}});if(t>0&&tipo==="delivery")t+=8;if(t>0&&(tipo==="delivery"||tipo==="takeout"))t+=3;return Math.round(t*100)/100}
+function totalPedido(pratos,tipo){var t=0,emb=0;(pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");var pr=/\(([^)]*)\)\s*$/.exec(q?q[2]:p);for(var i=0;i<DISHES.length;i++)if(DISHES[i].nome===nm){if(DISHES[i].cat!=="Entradinhas"&&DISHES[i].cat!=="Bebidas")emb+=n;var pv=DISHES[i].pv;if(pv&&pr&&pv[pr[1]]!=null){t+=n*pv[pr[1]];break}var m=/(\d+(?:[.,]\d+)?)/.exec(DISHES[i].preco||"");if(m)t+=n*parseFloat(m[1].replace(",","."));break}});if(t>0&&tipo==="delivery")t+=8;if(t>0&&(tipo==="delivery"||tipo==="takeout"))t+=3*emb;return Math.round(t*100)/100}
 function pixPayload(v){var p=tlv("00","01")+tlv("01","11")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",PIX_CHAVE.toLowerCase()))+tlv("52","0000")+tlv("53","986")+(v>0?tlv("54",v.toFixed(2)):"")+tlv("58","BR")+tlv("59","MIRAKURU STREET FOOD")+tlv("60","BELEM")+tlv("62",tlv("05","***"))+"6304";return p+crc16(p)}
 function hojeBelem(){return new Date().toLocaleDateString("en-CA",{timeZone:"America/Belem"})}
 function horaBelem(){return new Intl.DateTimeFormat("en-GB",{timeZone:"America/Belem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date())}
@@ -878,7 +878,7 @@ var RES={
   var qtd=[1,2,3,4,5,6,7,8,9].map(function(n){return '<option>'+n+'</option>'}).join("");
   var pr=DISHES.map(function(x,i){
    if(pausado(x))return "";
-   return '<div class="pk"><div class="pkr"><label><input type="checkbox" data-i="'+i+'"><span>'+esc(x.nome)+'</span></label><select class="qs" data-q="'+i+'" disabled aria-label="Quantidade de '+esc(x.nome)+'">'+qtd+'</select></div>'+(x.prot?'<select data-p="'+i+'" disabled aria-label="Proteína de '+esc(x.nome)+'"><option value="">Proteína…</option>'+x.prot.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+(x.pv&&x.pv[p]?' · R$ '+x.pv[p]:'')+'</option>'}).join("")+'</select>':'')+'</div>';
+   return '<div class="pk"><div class="pkr"><label><input type="checkbox" data-i="'+i+'"><span>'+esc(x.nome)+'</span></label><select class="qs" data-q="'+i+'" disabled aria-label="Quantidade de '+esc(x.nome)+'">'+qtd+'</select></div>'+(x.prot?'<select data-p="'+i+'" disabled aria-label="Proteína de '+esc(x.nome)+'"><option value="">Proteína (obrigatória)…</option>'+x.prot.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+(x.pv&&x.pv[p]?' · R$ '+x.pv[p]:'')+'</option>'}).join("")+'</select>':'')+'</div>';
   }).join("");
   var h='<section class="card"><div class="info rv">'+(api.live?'':'<p class="demo">Modo demonstração: os dados ficam só neste aparelho.</p>')+
    '<div class="seg" role="tablist" aria-label="Tipo">'+seg+'</div>';
@@ -886,8 +886,8 @@ var RES={
   else if(m==="takeout")h+='<p class="sub">Peça e retire no restaurante</p>';
   else h+='<p class="sub">Entrega em Belém · taxa única de R$ 8,00 · pedidos até as 21h</p>'+(delivEncerrado()?'<p class="err" role="alert">⛔ O delivery de hoje já encerrou (pedidos até as 21h). Você ainda pode reservar uma mesa ou pedir Take Out.</p>':'')+'<p class="sub" hidden></p><p class="bairros"><b>Bairros atendidos:</b> '+BAIRROS.map(esc).join(", ")+'.</p>';
   if(m!=="presencial")h+='<p class="muted small" id="rhint"></p>';
-  if(m==="delivery")h+='<div class="lb">Horário de saída da entrega</div><div class="slots" id="rdh" role="radiogroup" aria-label="Horário da entrega">'+SAIDAS.map(function(sd){var x=sd.txt,ok=minBelem(new Date().toISOString())<=sd.lim;return '<button type="button" class="slot'+(x===s.dh?" on":"")+'" data-dh="'+x+'"'+(ok?"":" disabled")+' role="radio" aria-checked="'+(x===s.dh)+'">'+x+'</button>'}).join("")+'</div>';
-  if(m!=="presencial")h+='<p class="emb" style="margin:10px 0;padding:10px 12px;border:1px solid #ffa62b;border-radius:10px;color:#ffa62b;font-weight:600">📦 Embalagem: + R$ 3,00'+(m==="delivery"?' · Taxa de entrega: R$ 8,00':'')+'</p>';
+  if(m!=="presencial")h+='<div class="lb">'+(m==="delivery"?"Horário de saída da entrega":"Horário de retirada")+'</div><div class="slots" id="rdh" role="radiogroup" aria-label="'+(m==="delivery"?"Horário da entrega":"Horário de retirada")+'">'+SAIDAS.map(function(sd){var x=sd.txt,ok=minBelem(new Date().toISOString())<=sd.lim;return '<button type="button" class="slot'+(x===s.dh?" on":"")+'" data-dh="'+x+'"'+(ok?"":" disabled")+' role="radio" aria-checked="'+(x===s.dh)+'">'+x+'</button>'}).join("")+'</div>';
+  if(m!=="presencial")h+='<p class="emb" style="margin:10px 0;padding:10px 12px;border:1px solid #ffa62b;border-radius:10px;color:#ffa62b;font-weight:600">📦 Embalagem: + R$ 3,00 por prato'+(m==="delivery"?' · Taxa de entrega: R$ 8,00':'')+'</p>';
   h+='<label class="lb" for="rn">Nome</label><input id="rn" maxlength="80" autocomplete="name" value="'+esc(s.v.nome)+'">'+
    '<label class="lb" for="rt">Telefone com WhatsApp</label><input id="rt" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(91) 90000-0000" value="'+esc(s.v.tel)+'">';
   if(m!=="delivery")h+='<div class="lb">Quantas pessoas</div><div class="step"><button type="button" id="rm" aria-label="Menos uma pessoa">−</button><b id="rp">2</b><button type="button" id="rl" aria-label="Mais uma pessoa">+</button></div>';
@@ -926,7 +926,7 @@ var RES={
    var box=q("#rup"),g=q("#rupg"),bx=q("#rub"),bg=q("#rubg"),tt=q("#rtot"),ps=pratosSel();
    var algum=ps.length>0;box.hidden=!algum;bx.hidden=!algum;
    if(algum){g.innerHTML=upCards("Entradinhas");bg.innerHTML=upCards("Bebidas")}
-   var tv=totalPedido(ps,m==="delivery"?"delivery":m);tt.hidden=!(tv>0);if(tv>0)tt.innerHTML='Total: <b>'+brl(tv)+'</b> '+(m==="delivery"?'<small>(taxa de entrega R$ 8,00 + embalagem R$ 3,00)</small>':(m==="takeout"?'<small>(inclui embalagem R$ 3,00)</small>':''));
+   var tv=totalPedido(ps,m==="delivery"?"delivery":m);tt.hidden=!(tv>0);if(tv>0)tt.innerHTML='Total: <b>'+brl(tv)+'</b> '+(m==="delivery"?'<small>(taxa de entrega R$ 8,00 + embalagem R$ 3,00 por prato)</small>':(m==="takeout"?'<small>(inclui embalagem R$ 3,00 por prato)</small>':''));
   }
   function upClick(e){var b=e.target.closest("[data-up]");if(!b)return;var i=b.getAttribute("data-i"),c=q('#rpr input[data-i="'+i+'"]'),sq=q('select[data-q="'+i+'"]');if(!c||!sq)return;
    var n=c.checked?parseInt(sq.value,10):0;n=b.getAttribute("data-up")==="+"?Math.min(9,n+1):n-1;
@@ -943,15 +943,16 @@ var RES={
    var b=this,er=q("#re"),nome=q("#rn").value.trim(),tl=q("#rt").value.trim(),rotulo=b.textContent;er.textContent="";
    if(m==="delivery"&&delivEncerrado()){er.textContent=MSG.encerrado;return}
    if(m==="presencial"&&!s.h){er.textContent="Escolha um horário.";return}
-   if(m==="delivery"&&!s.dh){er.textContent="Escolha o horário da entrega.";return}
+   if(m!=="presencial"&&!s.dh){er.textContent=m==="delivery"?"Escolha o horário da entrega.":"Escolha o horário de retirada.";return}
    if(nome.length<2){er.textContent="Informe seu nome.";q("#rn").focus();return}
    if(tl.replace(/\D/g,"").length<8){er.textContent="Informe um telefone com WhatsApp válido.";q("#rt").focus();return}
    var pratos=[];
-   el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
+   var falta=null;el.querySelectorAll("#rpr input:checked").forEach(function(c){var i=c.getAttribute("data-i"),sp=q('select[data-p="'+i+'"]'),sq=q('select[data-q="'+i+'"]'),p=(sq?sq.value:"1")+"x "+DISHES[i].nome;if(sp&&!sp.value&&!falta)falta={n:DISHES[i].nome,el:sp};if(sp&&sp.value)p+=" ("+sp.value+")";pratos.push(p)});
+   if(falta){er.textContent="Escolha a proteína do "+falta.n+".";try{falta.el.focus()}catch(e){}return}
    if(!pratos.length){er.textContent=m==="presencial"?"Para reservar, escolha o prato que você vai comer.":"Escolha pelo menos um prato.";return}
    var pzs=pratos.filter(function(p){return PAUSA[p.replace(/^\d+x\s+/,"").replace(/\s*\(.*\)\s*$/,"")]});if(pzs.length){er.textContent="O prato "+pzs[0].replace(/^\d+x\s+/,"")+" acabou de ser pausado. Escolha outro, por favor.";return}
    if(!s.guest){var me=this,go=function(){s.guest=true;me.onclick()};api.cSession().then(function(pr){if(pr&&!pr.incompleto)go();else RES.gate(el,go)}).catch(function(){RES.gate(el,go)});return}
-   var obs=((m==="delivery"?"Entrega: saída das "+s.dh+" | ":"")+"Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
+   var obs=((m==="delivery"?"Entrega: saída das "+s.dh+" | ":(m==="takeout"?"Retirada: às "+s.dh+" | ":""))+"Pagamento: "+(m==="presencial"?"no restaurante":s.pg)+(q("#ro").value.trim()?" | "+q("#ro").value.trim():"")).slice(0,300),req,info;
    if(m==="presencial"){info={tipo:m,data:s.d,horario:s.h,nome:nome,telefone:tl,pessoas:s.n,pratos:pratos,obs:obs};req=api.create(info)}
    else{
     info={tipo:m,nome:nome,telefone:tl,pessoas:m==="takeout"?s.n:null,pratos:pratos,obs:obs};
@@ -1007,7 +1008,7 @@ var RES={
 var ORIGEM="Mirakuru Street Food, Belém - PA";
 var SAIDAS=[{id:"s1",lim:1130,txt:"18h50",ate:"18h50"},{id:"s2",lim:1190,txt:"19h50",ate:"19h50"},{id:"s3",lim:1250,txt:"20h50",ate:"20h50"},{id:"s4",lim:1310,txt:"22h00",ate:"21h50"}];
 function minBelem(iso){var h=0,m=0;new Intl.DateTimeFormat("en-GB",{timeZone:"America/Belem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso)).forEach(function(x){if(x.type==="hour")h=+x.value;if(x.type==="minute")m=+x.value});return h*60+m}
-function saidaDe(r){var mm=/Entrega: saída das (\d\dh\d\d)/.exec(r.obs||"");if(mm)for(var j=0;j<SAIDAS.length;j++)if(SAIDAS[j].txt===mm[1])return SAIDAS[j].id;var t=minBelem(r.criado_em||new Date().toISOString());for(var i=0;i<SAIDAS.length;i++)if(t<=SAIDAS[i].lim)return SAIDAS[i].id;return "fora"}
+function saidaDe(r){var mm=/(?:Entrega: saída das|Retirada: às) (\d\dh\d\d)/.exec(r.obs||"");if(mm)for(var j=0;j<SAIDAS.length;j++)if(SAIDAS[j].txt===mm[1])return SAIDAS[j].id;var t=minBelem(r.criado_em||new Date().toISOString());for(var i=0;i<SAIDAS.length;i++)if(t<=SAIDAS[i].lim)return SAIDAS[i].id;return "fora"}
 function endTxt(r){return String(r.endereco||"").trim()+", "+String(r.bairro||"").trim()+", Belém - PA"}
 function mapsLinks(stops){
   var out=[],i=0,o=ORIGEM,n=0;
@@ -1097,10 +1098,12 @@ var ADM={
   if(!ped)ac+='<button class="mini" type="button" data-a="edit" data-id="'+r.id+'">Editar</button>';
   ac+=(a.del===r.id)?'<button class="mini danger" type="button" data-a="delyes" data-id="'+r.id+'">Confirmar exclusão</button><button class="mini" type="button" data-a="delno">Voltar</button>':'<button class="mini" type="button" data-a="del" data-id="'+r.id+'">Excluir</button>';
   var rotulo=(ped&&st==="confirmada")?((r.tipo==="delivery"&&/\[SAIU\]/.test(r.obs||""))?"🛵 Em rota":"Novo"):(STATUS[st]||st),
-   tipoTag=ped?'<span class="tp tp-'+esc(r.tipo)+'">'+esc(TIPO_NOME[r.tipo])+'</span> ':"";
+   tipoTag=ped?'<span class="tp tp-'+esc(r.tipo)+'">'+esc(TIPO_NOME[r.tipo])+'</span> ':"",
+   hm=/(?:Entrega: saída das|Retirada: às) (\d\dh\d\d)/.exec(r.obs||""),
+   hTxt=(ped&&hm&&(r.tipo==="delivery"||r.tipo==="takeout"))?'<p class="rm"><b>🕒 '+(r.tipo==="delivery"?"Saída das ":"Retirada às ")+esc(hm[1])+'</b></p>':"";
   return '<div class="rc s-'+esc(st)+'"><div class="rt"><b>'+tipoTag+esc(r.nome)+'</b><span class="tag">'+esc(rotulo)+'</span></div>'+
    '<p class="rm">'+(showDate===true?esc(fmtData(r.data))+' · ':'')+(showDate&&r.horario?esc(hh(r.horario))+' · ':'')+(r.pessoas?'👥 '+r.pessoas+' · ':'')+'<a class="zap" href="'+waHref(r)+'" target="_blank" rel="noopener" title="Abrir conversa no WhatsApp">💬 '+esc(r.telefone)+'</a> · <code>'+esc(r.codigo)+'</code></p>'+
-   (r.tipo==="delivery"?'<p class="rm">📍 '+esc(r.bairro||"")+' — '+esc(r.endereco||"")+' · taxa R$ 8,00</p>':'')+
+   hTxt+(r.tipo==="delivery"?'<p class="rm">📍 '+esc(r.bairro||"")+' — '+esc(r.endereco||"")+' · taxa R$ 8,00</p>':'')+
    (pr.length?'<p class="rm">🍜 '+pr.map(esc).join("<br>🍜 ")+'</p>':'')+(ped&&pr.length?'<p class="rm"><b>💰 '+brl(totalPedido(r.pratos,r.tipo))+'</b> · '+esc(pagTag(r).replace(/\*/g,"").replace(/^💳 /,"").replace(/COBRAR R\$\s*[\d.,]+ /,"").replace(/ · R\$[\d.,\s]+$/,""))+'</p>':'')+((ped?obsLimpa(r):r.obs)?'<p class="rm">“'+esc(ped?obsLimpa(r):r.obs)+'”</p>':'')+'<div class="acts">'+ac+'</div></div>';
  },
 
@@ -1179,7 +1182,7 @@ var ADM={
  pedIt:function(){
   var a=this,it=a.ped.it,box=a.el.querySelector("#pit");if(!box)return;
   box.innerHTML=(it.length?it.map(function(x,i){return '<div class="pr"><span>'+esc(x.t)+'</span><span class="qt"><button class="mini" type="button" data-a="pq" data-i="'+i+'" data-d="-1" aria-label="Menos">−</button><b>'+x.n+'</b><button class="mini" type="button" data-a="pq" data-i="'+i+'" data-d="1" aria-label="Mais">＋</button><button class="mini" type="button" data-a="prm" data-i="'+i+'" aria-label="Remover">✕</button></span></div>'}).join(""):'<p class="muted small">Nenhum prato. Adicione abaixo.</p>')+
-   '<p class="ptot">Total: <b>'+brl(totalPedido(a.pedStr(),"delivery"))+'</b> <small>(taxa de entrega R$ 8,00 + embalagem R$ 3,00)</small></p>';
+   '<p class="ptot">Total: <b>'+brl(totalPedido(a.pedStr(),"delivery"))+'</b> <small>(taxa de entrega R$ 8,00 + embalagem R$ 3,00 por prato)</small></p>';
  },
  pedSave:function(){
   var a=this,el=a.el,g=function(i){return el.querySelector(i)},er=g("#perr"),r=a.ped.r;er.textContent="";
@@ -1274,8 +1277,8 @@ var ADM={
       slots:uniq(horsAtivos.concat(pres.map(function(r){return r.horario}))).map(n5).map(function(h){return{k:h,t:hh(h),min:toMin(h),f:function(r){return n5(r.horario)===h}}})},
     del:{tit:"🛵 Delivery",cls:"pb-del",l:dl,vazio:"Nenhum pedido de delivery neste dia.",hora:false,
       slots:SAIDAS.map(function(sd){var mm=/^(\d+)h(\d+)/.exec(sd.txt);return{k:sd.id,t:sd.txt,min:(+mm[1])*60+(+mm[2]),f:function(r){return saidaDe(r)===sd.id}}})},
-    tk:{tit:"🥡 Take Out",cls:"pb-tk",l:tk,vazio:"Nenhum pedido de take out neste dia.",hora:true,
-      slots:uniq(horsAtivos.concat(tk.map(function(r){return r.horario}))).map(n5).map(function(h){return{k:h,t:hh(h),min:toMin(h),f:function(r){return n5(r.horario)===h}}})}
+    tk:{tit:"🥡 Take Out",cls:"pb-tk",l:tk,vazio:"Nenhum pedido de take out neste dia.",hora:false,
+      slots:SAIDAS.map(function(sd){var mm=/^(\d+)h(\d+)/.exec(sd.txt);return{k:"t"+sd.id,t:sd.txt,min:(+mm[1])*60+(+mm[2]),f:function(r){return saidaDe(r)===sd.id}}})}
    },
    band=function(id){
     var d=defs[id],open=!!a.pOpen[id],fk=a.pF[id]||null,at=ativos(d.l),n=at.length,nv=novos(d.l),
