@@ -386,6 +386,22 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
  .rc *{color:#000!important}.tag{background:#fff!important;border:1px solid #000}.nn{background:#000!important;color:#fff!important}
  .zap{text-decoration:none}
 }
+
+/* ===== Clima de Natal (some sozinho em 07/01/2027) ===== */
+.nat .hero{background:radial-gradient(120% 90% at 50% 0%,#3a0d10 0%,var(--bg) 70%)}
+.luzes{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-around;pointer-events:none;z-index:3}
+.luzes::before{content:"";position:absolute;left:-4%;right:-4%;top:-14px;height:30px;border-bottom:2px solid #2a2a2a;border-radius:0 0 50% 50%/0 0 100% 100%}
+.luzes i{position:relative;top:6px;width:9px;height:14px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:pisca 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.luzes i::before{content:"";position:absolute;left:2px;top:-5px;width:5px;height:6px;background:#2a2a2a;border-radius:1px}
+.luzes i:nth-child(even){top:12px}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}
+.natfaixa{margin:0;padding:8px 14px;text-align:center;font:600 13px Poppins,sans-serif;letter-spacing:.2px;color:#fff;background:linear-gradient(90deg,#8e1b22,#b3242c 50%,#8e1b22);border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.natfaixa b{color:#ffd98a}
+#neve{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+#neve span{position:absolute;top:-14px;color:#fff;opacity:.85;text-shadow:0 0 4px rgba(255,255,255,.7);animation:cai linear infinite}
+@keyframes cai{to{transform:translate3d(var(--x),105vh,0)}}
+@media (prefers-reduced-motion:reduce){#neve{display:none}.luzes i{animation:none}}
+@media print{#neve,.luzes,.natfaixa{display:none!important}}
 .pgt{display:inline-block;font:600 12px Poppins,sans-serif;padding:3px 9px;border-radius:99px}.pgt.ok{background:#1f5f3a;color:#bff0d3}.pgt.cob{background:#5a3b10;color:#ffd08a}
 @media print{.pgt{border:1px solid #000;background:#fff!important}}
 </style>
@@ -395,6 +411,7 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
   <span class="kanji" aria-hidden="true">屋台</span>
   <h1><img src="img-1582b35f81.png" alt="Mirakuru Street Food"></h1>
 </header>
+<p class="natfaixa" id="natfaixa" hidden>🎄 <b>Boas Festas!</b> Feliz Natal da família Mirakuru 🎅</p>
 <p class="abwrap" aria-label="Dias de funcionamento"><span id="abhoje" class="abhoje" role="status"><i aria-hidden="true"></i><span id="abtxt">Aberto hoje - terça a sábado · 19h - 22h</span></span></p>
 <nav id="tabs"></nav>
 <main id="list"></main>
@@ -1506,6 +1523,18 @@ var goConta=false;try{goConta=sessionStorage.getItem("mk_conta")==="1";sessionSt
 render(location.hash==="#admin"?"__admin":(location.hash==="#conta"||goConta)?TAB_CONTA:HOME);
 function refreshPausa(){return api.pausados().then(function(l){var n={};l.forEach(function(x){n[x]=1});var ch=Object.keys(n).sort().join("|")!==Object.keys(PAUSA).sort().join("|");PAUSA=n;PAUSA_ERR=false;if(ch){calcCats();if(CURCAT===HOME||DISHES.some(function(d){return d.cat===CURCAT}))render(CURCAT)}}).catch(function(){PAUSA_ERR=true})}
 refreshPausa();setInterval(refreshPausa,60000);
+</script>
+<script>
+(function(){try{var d=new Date().toLocaleDateString("en-CA",{timeZone:"America/Belem"});if(d<"2026-12-01"||d>"2027-01-06")return;
+document.documentElement.classList.add("nat");document.body.classList.add("nat");
+var fx=document.getElementById("natfaixa");if(fx)fx.hidden=false;
+var h=document.querySelector(".hero"),L=document.createElement("div");L.className="luzes";L.setAttribute("aria-hidden","true");
+var cs=["#ff3b3b","#ffd23b","#3bd16f","#3ba7ff"];for(var i=0;i<14;i++){var e=document.createElement("i");e.style.setProperty("--c",cs[i%4]);e.style.setProperty("--d",(i*0.23).toFixed(2)+"s");L.appendChild(e)}
+if(h)h.appendChild(L);
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+var n=document.createElement("div");n.id="neve";n.setAttribute("aria-hidden","true");var ch=["❄","❅","❆","•"];
+for(var k=0;k<26;k++){var s=document.createElement("span");s.textContent=ch[k%4];s.style.left=(Math.random()*100)+"%";s.style.fontSize=(8+Math.random()*10)+"px";s.style.setProperty("--x",((Math.random()*80)-40)+"px");s.style.animationDuration=(9+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*18)+"s";n.appendChild(s)}
+document.body.appendChild(n)}catch(e){}})();
 </script>
 </body>
 </html>
