@@ -522,6 +522,8 @@ function crc16(str){var c=0xFFFF;for(var i=0;i<str.length;i++){c^=str.charCodeAt
 function brl(n){return "R$ "+n.toFixed(2).replace(".",",")}
 function totalPedido(pratos,tipo){var t=0,emb=0;(pratos||[]).forEach(function(p){var q=/^(\d+)x\s+(.*)$/.exec(p),n=q?parseInt(q[1],10):1,nm=(q?q[2]:p).replace(/\s*\(.*\)\s*$/,"");var pr=/\(([^)]*)\)\s*$/.exec(q?q[2]:p);for(var i=0;i<DISHES_ALL.length;i++)if(DISHES_ALL[i].nome===nm){if(DISHES_ALL[i].cat!=="Entradinhas"&&DISHES_ALL[i].cat!=="Bebidas")emb+=n;var pv=DISHES_ALL[i].pv;if(pv&&pr&&pv[pr[1]]!=null){t+=n*pv[pr[1]];break}var m=/(\d+(?:[.,]\d+)?)/.exec(DISHES_ALL[i].preco||"");if(m)t+=n*parseFloat(m[1].replace(",","."));break}});if(t>0&&tipo==="delivery")t+=8;if(t>0&&(tipo==="delivery"||tipo==="takeout"))t+=3*emb;return Math.round(t*100)/100}
 function pixPayload(v){var p=tlv("00","01")+tlv("01","11")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",PIX_CHAVE.toLowerCase()))+tlv("52","0000")+tlv("53","986")+(v>0?tlv("54",v.toFixed(2)):"")+tlv("58","BR")+tlv("59","MIRAKURU STREET FOOD")+tlv("60","BELEM")+tlv("62",tlv("05","***"))+"6304";return p+crc16(p)}
+/* Horário especial de fim de ano: de 21/12 a 03/01 abre só seg a qua */
+function diaAberto(iso){var wd=new Date(iso+"T12:00:00").getDay();if(iso>="2026-12-21"&&iso<="2027-01-03")return wd>=1&&wd<=3;return wd!==1}
 function hojeBelem(){return new Date().toLocaleDateString("en-CA",{timeZone:"America/Belem"})}
 function horaBelem(){return new Intl.DateTimeFormat("en-GB",{timeZone:"America/Belem",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date())}
 function addDias(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
@@ -908,7 +910,7 @@ var RES={
   el.querySelector(".seg").onclick=function(e){var b=e.target.closest("[data-m]");if(!b||b.getAttribute("data-m")===s.mode)return;guarda();s.mode=b.getAttribute("data-m");s.show(el)};
   function load(){
    var g=q("#rs");if(!g)return;
-   if(new Date(s.d+"T12:00:00").getDay()===1){s.h=null;g.innerHTML='<span class="muted">Fechado às segundas-feiras. Escolha outro dia (terça a sábado).</span>';return}
+   if(!diaAberto(s.d)){s.h=null;g.innerHTML='<span class="muted">Fechado neste dia. '+((s.d>="2026-12-21"&&s.d<="2027-01-03")?"Até 03/01 abrimos de segunda a quarta":"Abrimos de terça a sábado")+'. Escolha outro dia.</span>';return}
    g.innerHTML='<span class="muted">Carregando…</span>';
    api.slots(s.d).then(function(rows){
     if(s.h&&!rows.some(function(r){return r.horario===s.h&&r.disponivel}))s.h=null;
@@ -1484,7 +1486,7 @@ document.getElementById("ec").onclick=function(e){e.preventDefault();render(TAB_
 
 document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(g){render(g.getAttribute("data-go"));window.scrollTo(0,0)}});
 var goConta=false;try{goConta=sessionStorage.getItem("mk_conta")==="1";sessionStorage.removeItem("mk_conta")}catch(e){}
-(function(){function ab(){var el=document.getElementById("abhoje");if(!el)return;var w=new Date().toLocaleDateString("en-US",{timeZone:"America/Belem",weekday:"short"});var c=(w==="Mon");el.classList.toggle("fechado",c);document.getElementById("abtxt").textContent=c?"Fechado hoje - abrimos terça a sábado · 19h - 22h":"Aberto hoje - terça a sábado · 19h - 22h"}ab();setInterval(ab,60000)})();
+(function(){function ab(){var el=document.getElementById("abhoje");if(!el)return;var d=hojeBelem(),ab_=diaAberto(d),ex=(d>="2026-12-21"&&d<="2027-01-03"),dias=ex?"segunda a quarta":"terça a sábado",t;if(ab_)t="Aberto hoje - "+dias+" · 19h - 22h";else if(d>="2026-12-24"&&d<="2026-12-27")t="Fechado hoje - abrimos segunda (28/12) · 19h - 22h";else if(d>="2026-12-31"&&d<="2027-01-03")t="Fechado hoje - voltamos terça (05/01) · 19h - 22h";else t="Fechado hoje - abrimos "+dias+" · 19h - 22h";el.classList.toggle("fechado",!ab_);document.getElementById("abtxt").textContent=t}ab();setInterval(ab,60000)})();
 (function(){
  var bar=null,last="";
  function ult(){try{return JSON.parse(localStorage.getItem("mk_ult")||"null")}catch(e){return null}}
