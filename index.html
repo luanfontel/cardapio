@@ -1684,10 +1684,12 @@ function wiz(el){
  /* lista F para pratos principais (mobile) */
  var fx=document.createElement("div");fx.id="rfx";rpr.before(fx);var openP={};
  function ficha(i){return {d:DISHES[i],c:rpr.querySelector('input[data-i="'+i+'"]'),sq:rpr.querySelector('select[data-q="'+i+'"]'),sp:rpr.querySelector('select[data-p="'+i+'"]'),}}
- var PM=RES.pm=RES.pm||{};
- DISHES.forEach(function(d,i){var f=ficha(i);if(f.sp&&f.c&&f.c.checked&&f.sp.value){PM[i]=PM[i]||{};PM[i][f.sp.value]=(PM[i][f.sp.value]||0)+parseInt(f.sq.value,10);f.c.checked=false;f.c.dispatchEvent(new Event("change",{bubbles:true}));f.sp.value=""}});
+ var PM=RES.pm=RES.pm||{},PEND={};
+ DISHES.forEach(function(d,i){var f=ficha(i);if(f.sp&&f.c&&f.c.checked&&f.sp.value){PM[i]=PM[i]||{};PM[i][f.sp.value]=(PM[i][f.sp.value]||0)+parseInt(f.sq.value,10);f.c.checked=false;f.c.dispatchEvent(new Event("change",{bubbles:true}));f.sp.value=""}else if(f.sp&&f.c&&f.c.checked){f.c.checked=false;f.c.dispatchEvent(new Event("change",{bubbles:true}));f.sp.value="";openP[i]=true;PEND[i]=1}});
  function tot(i){var m=PM[i]||{},n=0;Object.keys(m).forEach(function(k){n+=m[k]});return n}
- function rf(){var h="";DISHES.forEach(function(d,i){if(d.cat==="Entradinhas"||d.cat==="Bebidas")return;var f=ficha(i);if(!f.c)return;
+ var pin={};DISHES.forEach(function(d,i){var f=ficha(i);if(PEND[i]||(f.sp&&tot(i)>0)||(!f.sp&&f.c&&f.c.checked))pin[i]=1});
+ var ORD=DISHES.map(function(d,i){return i}).sort(function(x,y){return (pin[y]?1:0)-(pin[x]?1:0)||x-y});
+ function rf(){var h="";ORD.forEach(function(i){var d=DISHES[i];if(d.cat==="Entradinhas"||d.cat==="Bebidas")return;var f=ficha(i);if(!f.c)return;
    var img=((d.slides||[]).filter(function(x){return x.t==="img"})[0]||{src:d.foto,pos:50}),pos=img.pos||50,hp=!!f.sp,n=hp?tot(i):(f.c.checked?parseInt(f.sq.value,10):0);
    var ac;
    if(hp)ac='<button type="button" class="pick" data-fxo="'+i+'">'+(openP[i]?"Fechar":(n>0?"Editar · "+n:"Adicionar prato"))+'</button>';
