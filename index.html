@@ -404,6 +404,45 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 @media print{#neve,.luzes,.natfaixa{display:none!important}}
 .pgt{display:inline-block;font:600 12px Poppins,sans-serif;padding:3px 9px;border-radius:99px}.pgt.ok{background:#1f5f3a;color:#bff0d3}.pgt.cob{background:#5a3b10;color:#ffd08a}
 @media print{.pgt{border:1px solid #000;background:#fff!important}}
+/* ===== Desktop (>=1000px) — só telas largas; celular não muda ===== */
+@media (min-width:1000px){
+ body:not(.isadm){max-width:1240px}
+ body:not(.isadm) .hero{padding:20px 40px 26px}
+ body:not(.isadm) .hero img{max-width:330px}
+ body:not(.isadm) nav{padding:14px 40px;gap:10px}
+ body:not(.isadm) nav button{font-size:17px;padding:10px 22px;cursor:pointer}
+ body:not(.isadm) nav button:hover{background:rgba(255,162,39,.16)}
+ body:not(.isadm) nav button.on:hover{background:var(--accent)}
+ body:not(.isadm) main{padding:26px 40px 12px}
+ body.ishome main{padding:0}
+ body.ishome .home{padding:22px 40px 10px}
+ body.ishome .banner{aspect-ratio:21/8;margin:0 0 22px;cursor:pointer}
+ body.ishome .banner::before{background:linear-gradient(90deg,rgba(13,13,13,.92) 0%,rgba(13,13,13,.55) 38%,rgba(13,13,13,0) 70%)}
+ body.ishome .banner{align-items:center}
+ body.ishome .banner .bn{padding:0 48px;max-width:60%;gap:8px}
+ body.ishome .banner .bn small{font-size:15px}
+ body.ishome .banner .bn strong{font-size:60px}
+ body.ishome .banner .bn span{font-size:19px}
+ body.ishome .banner .bn .cta{font-size:20px;padding:12px 26px;margin-top:10px}
+ body.ishome .hgrid{grid-template-columns:repeat(4,1fr);gap:20px}
+ body.ishome .ct{aspect-ratio:1/1.3;transition:transform .18s}
+ body.ishome .ct:hover{transform:translateY(-4px)}
+ body.ishome .ct span{font-size:28px}
+ body.ishome .ct.bev{aspect-ratio:auto;height:130px;grid-column:1/-1}
+ body.ishome .ct.bev span{font-size:30px}
+ body.ishome .ct.bev small{font-size:13px}
+ body.ishome .hbtn{max-width:520px;margin:20px auto 0}
+ .grid{grid-template-columns:repeat(4,1fr);gap:30px 22px;padding:6px 0 10px}
+ .tile{transition:transform .18s}
+ .tile:hover{transform:translateY(-4px)}
+ .tile h3{font-size:20px}
+ .tile .pr{font-size:19px}
+ body:not(.isadm) main>section.card,body:not(.isadm) main>.soonbox{max-width:680px;width:100%;margin-inline:auto}
+ body:not(.isadm) .soonbox{margin-top:40px;margin-bottom:40px}
+ .ovbox{max-width:620px}
+ .ovbox .media{aspect-ratio:1/1}
+ footer{padding:40px 40px 54px}
+}
 </style>
 </head>
 <body>
