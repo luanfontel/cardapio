@@ -723,7 +723,23 @@ footer strong{display:block;font-size:24px;color:var(--text);letter-spacing:.02e
 </style><style>@media (min-width:1000px){section.card:has(.wprog){max-width:none!important;width:100%}
 .info:has(.wprog){padding:20px 410px 28px 28px}
 .info:has(.wprog) .wprog{max-width:none}
-.wtot{top:160px;bottom:auto!important}}</style></head>
+.wtot{top:160px;bottom:auto!important}}</style><style>.ctop{display:none}.cpane{display:block}
+@media (min-width:1000px){
+ .ctop{display:block;max-width:none!important;width:100%;background:transparent;border:0;padding:0}
+ .ctop .chd{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 30px;background:linear-gradient(90deg,#1c1407,#141414);border:1px solid #2a2a2a;border-radius:16px}
+ .chl{display:flex;align-items:center;gap:22px}.cav{width:78px;height:78px;border-radius:50%;background:var(--accent);color:#1a1a1a;font:700 36px/78px Poppins,sans-serif;text-align:center;flex:none}
+ .chd h2{margin:0;font:400 34px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#fff}.chd p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+ .chr{display:flex;align-items:center;gap:12px}.cst{background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:12px 18px;text-align:center;min-width:130px}.cst small{display:block;color:var(--muted);font-size:12px}.cst b{display:block;font:400 28px Anton,Impact,sans-serif;color:#fff}
+ .chr .btn{margin:0;width:auto;padding:14px 26px;white-space:nowrap}
+ .ctabs{display:flex;gap:6px;border-bottom:1px solid #2a2a2a;margin:22px 0 4px}
+ .ctabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 22px;font:400 17px Anton,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#888;cursor:pointer;margin-bottom:-1px}
+ .ctabs button.on{color:var(--accent);border-bottom-color:var(--accent)}.ctabs .cout{margin-left:auto;font:500 14px Poppins,sans-serif;text-transform:none;letter-spacing:0;color:#999}
+ section.card:has(.cpane){max-width:none!important;width:100%;border:0;background:transparent}
+ .info.cta{padding:12px 0 0;border-top:0}.info.cta .ahead,.info.cta>.sub,.info.cta .ph4,.cbot{display:none}
+ .cpane{display:none}.cpane.on{display:block}
+ #cped,#cend{display:grid;gap:12px}#cform{max-width:560px}
+}
+</style><style>@media (min-width:1000px){.cpane[data-pane="dad"]{max-width:640px}}</style></head>
 <body>
 <div id="dbar"><a class="dlogo" href="#" id="dlogo" aria-label="Início"><img src="img-1582b35f81.png" alt="Mirakuru Street Food"></a><nav class="dnav" id="dnav" aria-label="Categorias"></nav><div class="dright"><button type="button" class="dlg" id="dlogin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="dlt">Entrar</span></button><span class="dsep"></span><button type="button" class="dbg" id="dbagbtn" aria-label="Sacola"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="dbn" hidden>0</b></button><button type="button" class="dres" id="dres">Reservar</button><div class="dpop" id="dbagpop" hidden></div></div></div>
 <div id="dpts" aria-live="polite"></div>
@@ -1159,20 +1175,23 @@ var CONTA={
  },
  painel:function(){
   var a=this,el=a.el,p=a.prof;
-  el.innerHTML='<section class="card"><div class="info rv cta"><div class="ahead"><h2>Olá, '+esc(p.nome||p.usuario)+'</h2><button class="mini" type="button" data-k="out">Sair</button></div>'+
+  try{if(window.mkDados)window.mkDados()}catch(e){}
+  el.innerHTML='<section class="card ctop"><div class="chd"><div class="chl"><div class="cav">'+esc((p.nome||p.usuario||"?").trim().charAt(0).toUpperCase())+'</div><div><h2>'+esc(p.nome||p.usuario)+'</h2><p>'+(p.telefone?'📱 '+esc(p.telefone):'')+(p.email?' · ✉ '+esc(p.email):'')+'</p><p id="chaddr"></p></div></div><div class="chr"><div class="cst"><small>Pedidos</small><b id="cnped">–</b></div><div class="cst"><small>Último</small><b id="cult">–</b></div><button class="btn" type="button" data-go="'+TAB_RES+'">🛵 Fazer um pedido</button></div></div>'+
+   '<div class="ctabs"><button type="button" class="on" data-k="tab" data-t="ped">Meus pedidos</button><button type="button" data-k="tab" data-t="end">Endereços</button><button type="button" data-k="tab" data-t="dad">Meus dados</button><button type="button" class="cout" data-k="out">↩ Sair</button></div></section>'+
+   '<section class="card"><div class="info rv cta"><div class="ahead"><h2>Olá, '+esc(p.nome||p.usuario)+'</h2><button class="mini" type="button" data-k="out">Sair</button></div>'+
    '<p class="sub">Usuário: <b>'+esc(p.usuario)+'</b></p>'+
-     '<h3 class="ph4">Meus pedidos</h3><div id="cped"><p class="muted">Carregando…</p></div>'+
-   '<h3 class="ph4">Meus endereços</h3><div id="cend"></div>'+
+     '<div class="cpane on" data-pane="ped"><h3 class="ph4">Meus pedidos</h3><div id="cped"><p class="muted">Carregando…</p></div></div>'+
+   '<div class="cpane" data-pane="end"><h3 class="ph4">Meus endereços</h3><div id="cend"></div>'+
    '<button class="btn alt" type="button" id="cshow" data-k="shownew">＋ Adicionar endereço novo</button>'+
    '<div class="addr" id="cform" hidden><label class="lb" for="ca">Apelido <small>(opcional, ex.: Casa)</small></label><input id="ca" maxlength="30">'+
    '<label class="lb" for="cb">Bairro</label><select id="cb">'+a.bairrosOpt("")+'</select>'+
    '<label class="lb" for="ce">Endereço</label><input id="ce" maxlength="200" placeholder="Rua, número, complemento"><p class="err" id="cerr" role="alert"></p>'+
-   '<button class="btn" type="button" data-k="addend">Salvar endereço</button><button class="mini" type="button" data-k="hidenew" style="margin-top:8px;width:100%">Cancelar</button></div>'+
-   '<h3 class="ph4">Meus dados</h3><label class="lb" for="dn">Nome</label><input id="dn" maxlength="80" value="'+esc(p.nome||"")+'">'+
+   '<button class="btn" type="button" data-k="addend">Salvar endereço</button><button class="mini" type="button" data-k="hidenew" style="margin-top:8px;width:100%">Cancelar</button></div></div>'+
+   '<div class="cpane" data-pane="dad"><h3 class="ph4">Meus dados</h3><label class="lb" for="dn">Nome</label><input id="dn" maxlength="80" value="'+esc(p.nome||"")+'">'+
    '<label class="lb" for="dm">E-mail</label><input id="dm" type="email" maxlength="120" value="'+esc(p.email||"")+'">'+
    '<label class="lb" for="dt">Telefone com WhatsApp</label><input id="dt" type="tel" maxlength="20" value="'+esc(p.telefone||"")+'">'+
-   '<p class="err" id="derr" role="status"></p><button class="btn alt" type="button" data-k="savedata">Salvar meus dados</button>'+
-   '<button class="btn" type="button" data-go="'+TAB_RES+'">🛵 Fazer um pedido</button></div></section>';
+   '<p class="err" id="derr" role="status"></p><button class="btn alt" type="button" data-k="savedata">Salvar meus dados</button></div>'+
+   '<button class="btn cbot" type="button" data-go="'+TAB_RES+'">🛵 Fazer um pedido</button></div></section>';
   el.onclick=function(e){var b=e.target.closest("[data-k]");if(b)a.act(b)};
   a.lista();
  },
@@ -1196,9 +1215,9 @@ var CONTA={
   var a=this,el=a.el,q=function(i){return el.querySelector(i)};
   api.cEnds().then(function(es){
    a.ends=es;var b=q("#cend");if(!b)return;
-   var dp=a.defOf(es);b.innerHTML=es.length?a.ordena(es).map(function(e){var pd=String(e.id)===String(dp);return '<div class="rc'+(pd?' endp':'')+'"><div class="rt"><b>'+esc(e.apelido||"Endereço")+(pd?' <span class="tag">⭐ Padrão</span>':'')+'</b><span class="eac">'+(pd?'':'<button class="mini" type="button" data-k="padend" data-id="'+esc(e.id)+'">Tornar padrão</button> ')+'<button class="mini" type="button" data-k="delend" data-id="'+esc(e.id)+'" aria-label="Remover endereço">Remover</button></span></div><p class="rm">📍 '+esc(e.endereco)+' — '+esc(e.bairro)+'</p></div>'}).join(""):'<p class="muted">Nenhum endereço salvo ainda.</p>';
+   var dp=a.defOf(es);var de=es.filter(function(e){return String(e.id)===String(dp)})[0],ha=q("#chaddr");if(ha)ha.textContent=de?"📍 "+(de.apelido||"Endereço")+" · "+(de.endereco||"")+(de.bairro?" · "+de.bairro:""):"";b.innerHTML=es.length?a.ordena(es).map(function(e){var pd=String(e.id)===String(dp);return '<div class="rc'+(pd?' endp':'')+'"><div class="rt"><b>'+esc(e.apelido||"Endereço")+(pd?' <span class="tag">⭐ Padrão</span>':'')+'</b><span class="eac">'+(pd?'':'<button class="mini" type="button" data-k="padend" data-id="'+esc(e.id)+'">Tornar padrão</button> ')+'<button class="mini" type="button" data-k="delend" data-id="'+esc(e.id)+'" aria-label="Remover endereço">Remover</button></span></div><p class="rm">📍 '+esc(e.endereco)+' — '+esc(e.bairro)+'</p></div>'}).join(""):'<p class="muted">Nenhum endereço salvo ainda.</p>';
   }).catch(function(){});
-  Promise.all([api.cPedidos(),api.fbMeus().catch(function(){return[]})]).then(function(z){var rs=z[0],fb=z[1].map(function(x){return String(x.reserva_id)});a.rs=rs;
+  Promise.all([api.cPedidos(),api.fbMeus().catch(function(){return[]})]).then(function(z){var rs=z[0],fb=z[1].map(function(x){return String(x.reserva_id)});a.rs=rs;var cn=q("#cnped"),cu=q("#cult");if(cn)cn.textContent=String(rs.length);if(cu){var dts=rs.map(function(r){return r.data}).filter(Boolean).sort();var ld=dts[dts.length-1];cu.textContent=ld?ld.slice(8,10)+"/"+ld.slice(5,7):"–"}
    var b=q("#cped");if(!b)return;
    b.innerHTML=rs.length?rs.map(function(r){
     var t=totalPedido(r.pratos,r.tipo),pg=pagInfo(r);
@@ -1211,7 +1230,8 @@ var CONTA={
  },
  act:function(b){
   var a=this,el=a.el,k=b.getAttribute("data-k"),q=function(i){return el.querySelector(i)};
-  if(k==="out"){api.cLogout().then(function(){a.prof=null;a.mode="entrar";a.entrar()})}
+  if(k==="tab"){var t=b.getAttribute("data-t");el.querySelectorAll(".ctabs [data-t]").forEach(function(x){x.classList.toggle("on",x===b)});el.querySelectorAll(".cpane").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-pane")===t)})}
+  else if(k==="out"){api.cLogout().then(function(){a.prof=null;a.mode="entrar";a.entrar()})}
   else if(k==="fb"){var id=b.getAttribute("data-id"),r=(a.rs||[]).filter(function(x){return String(x.id)===id})[0],bx=q("#fbf-"+id);if(!r||!bx)return;
    if(!bx.hidden){bx.hidden=true;return}
    var ops=(r.pratos||[]).map(function(p){return nomePrato(p)}).filter(function(v,i,l){return l.indexOf(v)===i});
@@ -2013,7 +2033,7 @@ function cartoes(){var pc=$("dpcard");if(pc){
   else pc.innerHTML='<a class="dcl" href="#conta"><em>🎁</em><div><b>Programa de pontos</b><span>Entre ou crie sua conta e participe</span></div><i class="dar">›</i></a>'}
  var ca=$("dacard"),at=$("abtxt"),ah=$("abhoje");if(ca&&at){var tx=at.textContent.split(" - ");$("dab1").textContent=tx[0]||"";$("dab2").textContent=tx.slice(1).join(" – ");ca.classList.toggle("fechado",!!(ah&&ah.classList.contains("fechado")))}}
 function login(){var t=$("dlt");if(t)t.textContent=sess?((sess.nome||sess.usuario||"Conta").split(" ")[0]):"Entrar"}
-function dados(){try{api.cSession().then(function(p){sess=p&&!p.incompleto?p:null;login();strip()}).catch(function(){})}catch(e){}
+window.mkDados=function(){dados()};function dados(){try{api.cSession().then(function(p){sess=p&&!p.incompleto?p:null;login();strip()}).catch(function(){})}catch(e){}
  try{var tk=localStorage.getItem(CK);if(false&&tk&&api.fidVer)api.fidVer(tk).then(function(r){fid=r||null;strip();if(!$("dbagpop").hidden)pop()}).catch(function(){})}catch(e){}}
 function nav(cur){var el=$("dnav");if(!el)return;var L=[["Especial da Semana","Especial"],["Ramens","Ramens"],["Bibimbap","Bibimbap"],["Yakisoba","Yakisoba"],["Entradinhas","Entradinhas"],["Bebidas","Bebidas"]];
  el.innerHTML=L.filter(function(x){return cats.indexOf(x[0])>=0}).map(function(x){return '<button type="button" data-c="'+esc(x[0])+'" class="'+(x[0]===cur?"on":"")+'">'+x[1]+'</button>'}).join("")}
