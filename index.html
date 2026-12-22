@@ -844,7 +844,7 @@ function abreOv(i){
   io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var r=v.play();if(r&&r.catch)r.catch(function(){})}else v.pause()})},{threshold:.6});
   o.querySelectorAll("video").forEach(function(v){io.observe(v)});
 }
-function render(cat){CURCAT=cat;calcCats();ADM.stop();fechaOv();var home=cat===HOME;document.body.classList.toggle("ishome",home);document.body.classList.toggle("isadm",cat==="__admin");tabs.hidden=home;if(homeTm){clearInterval(homeTm);homeTm=null}if(home){if(io)io.disconnect();list.innerHTML=homeHtml();homeSlides();return}
+function renderRaw(cat){CURCAT=cat;calcCats();ADM.stop();fechaOv();var home=cat===HOME;document.body.classList.toggle("ishome",home);document.body.classList.toggle("isadm",cat==="__admin");tabs.hidden=home;if(homeTm){clearInterval(homeTm);homeTm=null}if(home){if(io)io.disconnect();list.innerHTML=homeHtml();homeSlides();return}
   tabs.innerHTML='<button data-c="'+HOME+'">‹ Início</button>'+cats.map(function(c){return '<button class="'+(c===cat?"on":"")+(c===ESP?" sp":"")+'" data-c="'+esc(c)+'">'+({"Especial da Semana":"★","Ramens":"🍜","Bibimbap":"🍚","Yakisoba":"🥢","Reservar / Pedir":"🛎️","Pagamento":"💳","Minha conta":"👤","Entradinhas":"🥟","Bebidas":"🥤"}[c]||"")+" "+esc(c)+'</button>'}).join("");
   if(cat===TAB_RES){if(io)io.disconnect();RES.show(list);return}
   if(cat==="__admin"){if(io)io.disconnect();ADM.show(list);return}
@@ -852,6 +852,13 @@ function render(cat){CURCAT=cat;calcCats();ADM.stop();fechaOv();var home=cat===H
   if(cat===EMP){if(io)io.disconnect();list.innerHTML='<div class="soonbox">Empório do Mirakuru<small>Novidades em breve. Fique de olho!</small></div>';return}
   list.innerHTML=(ativos().some(function(x){return x.cat===cat})?'':'<div class="soonbox">Em breve<small>Este prato não está disponível agora.</small></div>')+'<div class="grid">'+ativos().filter(function(x){return x.cat===cat}).map(tile).join("")+'</div><div class="ov" id="ov" hidden></div>';
 }
+/* ===== navegação: cada página tem a sua URL e o botão voltar do navegador funciona ===== */
+var ROT_ATUAL=null,ROT_PRIMEIRO=true;
+function hashDe(c){return c===HOME?"":c==="__admin"?"#admin":c===TAB_CONTA?"#conta":c===TAB_RES?"#reservar":"#c/"+encodeURIComponent(c)}
+function catDe(h){if(!h||h==="#")return HOME;if(h==="#admin")return "__admin";if(h==="#conta")return TAB_CONTA;if(h==="#reservar")return TAB_RES;if(h.indexOf("#c/")===0){try{return decodeURIComponent(h.slice(3))}catch(e){}}return undefined}
+function render(cat){renderRaw(cat);if(ROT_ATUAL===cat)return;ROT_ATUAL=cat;
+ try{if(ROT_PRIMEIRO){ROT_PRIMEIRO=false;history.replaceState({mk:1,c:cat},"")}else history.pushState({mk:1,c:cat},"",location.pathname+location.search+hashDe(cat))}catch(e){}}
+window.addEventListener("popstate",function(e){var c=(e.state&&e.state.mk)?e.state.c:catDe(location.hash);if(c===undefined||c===ROT_ATUAL)return;ROT_ATUAL=c;renderRaw(c);window.scrollTo(0,0)});
 tabs.addEventListener("click",function(e){var c=e.target.getAttribute("data-c");if(c){render(c);window.scrollTo(0,0)}});
 list.addEventListener("click",function(e){
   if(e.target.closest(".ovx")||e.target.id==="ov"){fechaOv();return}
@@ -1153,7 +1160,7 @@ var CONTA={
   var go=function(){
    var er=q("#cerr"),b=q("#cgo");er.textContent="";var u=q("#cu").value.trim().toLowerCase(),sn=q("#cs").value;
    if(!/^[a-z0-9_.]{3,20}$/.test(u)){er.textContent=m==="entrar"?"Informe seu usuário.":"Usuário: 3 a 20 caracteres, só letras minúsculas, números, _ ou .";return}
-   if(sn.length<6){er.textContent="A senha precisa ter pelo menos 6 caracteres.";return}
+   if(sn.length<6||(m!=="entrar"&&sn.length<8)){er.textContent=m==="entrar"?"A senha precisa ter pelo menos 6 caracteres.":"Crie uma senha com pelo menos 8 caracteres.";return}
    var req;
    if(m==="entrar")req=api.cLogin(u,sn);
    else{
@@ -1948,7 +1955,7 @@ var goConta=false;try{goConta=sessionStorage.getItem("mk_conta")==="1";sessionSt
    last=m.k;mostra(m.t,m.k)}).catch(function(){})}
  tick();setInterval(tick,25000);window.addEventListener("hashchange",tick);document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
 })();
-render(location.hash==="#admin"?"__admin":(location.hash==="#conta"||goConta)?TAB_CONTA:HOME);
+render(location.hash==="#admin"?"__admin":(location.hash==="#conta"||goConta)?TAB_CONTA:(location.hash==="#reservar"?TAB_RES:(location.hash.indexOf("#c/")===0&&catDe(location.hash)!==undefined?catDe(location.hash):HOME)));
 function refreshPausa(){return api.pausados().then(function(l){var n={};l.forEach(function(x){n[x]=1});var ch=Object.keys(n).sort().join("|")!==Object.keys(PAUSA).sort().join("|");PAUSA=n;PAUSA_ERR=false;if(ch){calcCats();if(CURCAT===HOME||DISHES.some(function(d){return d.cat===CURCAT}))render(CURCAT)}}).catch(function(){PAUSA_ERR=true})}
 refreshPausa();setInterval(refreshPausa,60000);
 </script>
